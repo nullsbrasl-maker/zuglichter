@@ -1,0 +1,332 @@
+package de.pau.zuglichter;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.WeakHashMap;
+
+import com.simibubi.create.Create;
+import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
+import com.simibubi.create.content.contraptions.Contraption;
+import com.simibubi.create.content.trains.entity.Carriage;
+import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
+import com.simibubi.create.content.trains.entity.Train;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+public final class ZugLichtSteuerung {
+    /** Dauer eines Blinkschritts in Ticks (20 Ticks = 1 Sekunde). */
+    private static final int SCHRITT = 6;
+    /** 3x Fernlicht mit Pausen. */
+    private static final int SCHRITTE = 6;
+    private static final double BLICKWEITE = 48;
+
+    private static final Map<UUID, Gruss> GRUESSE = new HashMap<>();
+    private static final Map<AbstractContraptionEntity, Vec3> LETZTE_POSITION = new WeakHashMap<>();
+    private static final Map<AbstractContraptionEntity, Lampenliste> LAMPEN = new WeakHashMap<>();
+    private static final Map<UUID, Long> SPERRE = new HashMap<>();
+    private static long ticks;
+
+    private record Lampenliste(Contraption contraption, List<BlockPos> positionen) {}
+
+    private static final class Gruss {
+        final List<AbstractContraptionEntity> waggons;
+        /** War die Beleuchtung vor dem Gruss an? */
+        final boolean vorherAn;
+        int alter;
+
+        Gruss(List<AbstractContraptionEntity> waggons, boolean vorherAn) {
+            this.waggons = waggons;
+            this.vorherAn = vorherAn;
+        }
+    }
+
+    private ZugLichtSteuerung() {}
+
+    // ---------------------------------------------------------------- Tasten
+
+    public static void taste(ServerPlayer spieler, boolean gruss) {
+        if (spieler.isSpectator())
+            return;
+        long jetzt = ticks;
+        Long zuletzt = SPERRE.get(spieler.getUUID());
+        if (zuletzt != null && jetzt - zuletzt < 4)
+            return;
+        SPERRE.put(spieler.getUUID(), jetzt);
+
+        AbstractContraptionEntity ziel = findeZiel(spieler);
+        if (ziel == null) {
+            melden(spieler, "meldung.zuglichter.kein_zug");
+            return;
+        }
+
+        List<AbstractContraptionEntity> waggons = alleWaggons(ziel);
+        UUID schluessel = schluessel(ziel);
+
+        boolean hatLampen = false;
+        boolean hatFront = false;
+        boolean alleAn = true;
+        for (AbstractContraptionEntity waggon : waggons) {
+            for (BlockPos pos : lampen(waggon)) {
+                BlockState state = zustand(waggon, pos);
+                if (state == null)
+                    continue;
+                hatLampen = true;
+                LampenArt art = ((LampenBlock) state.getBlock()).art();
+                if (art != LampenArt.SCHLUSS)
+                    hatFront = true;
+                if (state.getValue(LampenBlock.MODUS) == LichtModus.AUS)
+                    alleAn = false;
+            }
+        }
+        if (!hatLampen) {
+            melden(spieler, "meldung.zuglichter.keine_lampen");
+            return;
+        }
+
+        if (gruss) {
+            if (GRUESSE.containsKey(schluessel))
+                return;
+            if (!hatFront) {
+                melden(spieler, "meldung.zuglichter.kein_scheinwerfer");
+                return;
+            }
+            Gruss neu = new Gruss(waggons, alleAn);
+            GRUESSE.put(schluessel, neu);
+            grussSchritt(neu, true);
+            melden(spieler, "meldung.zuglichter.gruss");
+        } else {
+            GRUESSE.remove(schluessel);
+            LichtModus modus = alleAn ? LichtModus.AUS : LichtModus.AN;
+            for (AbstractContraptionEntity waggon : waggons)
+                for (BlockPos pos : lampen(waggon))
+                    setzeModus(waggon, pos, modus);
+            melden(spieler, alleAn ? "meldung.zuglichter.aus" : "meldung.zuglichter.an");
+        }
+        spieler.serverLevel().playSound(null, spieler.blockPosition(), SoundEvents.LEVER_CLICK,
+            SoundSource.PLAYERS, 0.5f, gruss ? 1.8f : 1.3f);
+    }
+
+    private static void melden(ServerPlayer spieler, String schluessel) {
+        spieler.displayClientMessage(Component.translatable(schluessel), true);
+    }
+
+    /** 1. Sitzplatz, 2. angeschauter Zug, 3. naechster Zug in direkter Naehe. */
+    private static AbstractContraptionEntity findeZiel(ServerPlayer spieler) {
+        Entity fahrzeug = spieler.getRootVehicle();
+        if (fahrzeug instanceof AbstractContraptionEntity sitz)
+            return sitz;
+
+        ServerLevel level = spieler.serverLevel();
+        Vec3 auge = spieler.getEyePosition();
+        Vec3 ende = auge.add(spieler.getLookAngle().scale(BLICKWEITE));
+
+        // Wer auf oder im Zug steht (z. B. am Fuehrerstand), steuert diesen Zug.
+        AbstractContraptionEntity nah = null;
+        double besteNaehe = Double.MAX_VALUE;
+        for (AbstractContraptionEntity kandidat : level.getEntitiesOfClass(AbstractContraptionEntity.class,
+            spieler.getBoundingBox().inflate(2.5))) {
+            if (lampen(kandidat).isEmpty())
+                continue;
+            double abstand = kandidat.getBoundingBox().getCenter().distanceToSqr(spieler.position());
+            if (abstand < besteNaehe) {
+                besteNaehe = abstand;
+                nah = kandidat;
+            }
+        }
+        if (nah != null)
+            return nah;
+
+        AbstractContraptionEntity gesehen = null;
+        double besteSicht = Double.MAX_VALUE;
+        for (AbstractContraptionEntity kandidat : level.getEntitiesOfClass(AbstractContraptionEntity.class,
+            new AABB(auge, ende).inflate(2))) {
+            if (lampen(kandidat).isEmpty())
+                continue;
+            var treffer = kandidat.getBoundingBox().clip(auge, ende);
+            if (treffer.isEmpty())
+                continue;
+            double abstand = treffer.get().distanceToSqr(auge);
+            if (abstand < besteSicht) {
+                besteSicht = abstand;
+                gesehen = kandidat;
+            }
+        }
+        return gesehen;
+    }
+
+    private static Train zugVon(AbstractContraptionEntity entity) {
+        if (entity instanceof CarriageContraptionEntity waggon && waggon.trainId != null)
+            return Create.RAILWAYS.trains.get(waggon.trainId);
+        return null;
+    }
+
+    private static UUID schluessel(AbstractContraptionEntity entity) {
+        Train zug = zugVon(entity);
+        return zug != null ? zug.id : entity.getUUID();
+    }
+
+    private static List<AbstractContraptionEntity> alleWaggons(AbstractContraptionEntity entity) {
+        List<AbstractContraptionEntity> ergebnis = new ArrayList<>();
+        Train zug = zugVon(entity);
+        if (zug != null) {
+            for (Carriage waggon : zug.carriages)
+                waggon.forEachPresentEntity(ergebnis::add);
+        }
+        if (!ergebnis.contains(entity))
+            ergebnis.add(entity);
+        return ergebnis;
+    }
+
+    // ---------------------------------------------------------------- Lampen
+
+    private static List<BlockPos> lampen(AbstractContraptionEntity entity) {
+        Contraption contraption = entity.getContraption();
+        if (contraption == null)
+            return List.of();
+        Lampenliste liste = LAMPEN.get(entity);
+        if (liste == null || liste.contraption() != contraption) {
+            List<BlockPos> positionen = new ArrayList<>();
+            contraption.getBlocks().forEach((pos, info) -> {
+                if (info.state().getBlock() instanceof LampenBlock)
+                    positionen.add(pos);
+            });
+            liste = new Lampenliste(contraption, positionen);
+            LAMPEN.put(entity, liste);
+        }
+        return liste.positionen();
+    }
+
+    private static BlockState zustand(AbstractContraptionEntity entity, BlockPos pos) {
+        Contraption contraption = entity.getContraption();
+        if (contraption == null)
+            return null;
+        StructureBlockInfo info = contraption.getBlocks().get(pos);
+        if (info == null || !(info.state().getBlock() instanceof LampenBlock))
+            return null;
+        return info.state();
+    }
+
+    private static void ersetze(AbstractContraptionEntity entity, BlockPos pos, BlockState neu) {
+        StructureBlockInfo info = entity.getContraption().getBlocks().get(pos);
+        if (info.state() != neu)
+            entity.setBlock(pos, new StructureBlockInfo(info.pos(), neu, info.nbt()));
+    }
+
+    private static void setzeModus(AbstractContraptionEntity entity, BlockPos pos, LichtModus modus) {
+        BlockState state = zustand(entity, pos);
+        if (state != null)
+            ersetze(entity, pos, state.setValue(LampenBlock.MODUS, modus));
+    }
+
+    private static void grussSchritt(Gruss gruss, boolean hell) {
+        LichtModus grund = gruss.vorherAn ? LichtModus.AN : LichtModus.AUS;
+        for (AbstractContraptionEntity waggon : gruss.waggons) {
+            if (!waggon.isAlive())
+                continue;
+            for (BlockPos pos : lampen(waggon)) {
+                BlockState state = zustand(waggon, pos);
+                if (state == null || ((LampenBlock) state.getBlock()).art() == LampenArt.SCHLUSS)
+                    continue;
+                // Rote Wechsellichter blinken nicht mit.
+                if (hell && state.getBlock() instanceof WechsellichtBlock && state.getValue(WechsellichtBlock.ROT))
+                    continue;
+                setzeModus(waggon, pos, hell ? LichtModus.FERN : grund);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- Ticks
+
+    public static void tick(MinecraftServer server) {
+        ticks++;
+
+        for (Iterator<Gruss> it = GRUESSE.values().iterator(); it.hasNext(); ) {
+            Gruss gruss = it.next();
+            gruss.alter++;
+            if (gruss.alter % SCHRITT != 0)
+                continue;
+            int schritt = gruss.alter / SCHRITT;
+            grussSchritt(gruss, schritt % 2 == 0 && schritt < SCHRITTE);
+            if (schritt >= SCHRITTE - 1)
+                it.remove();
+        }
+
+        if (ticks % 2 != 0)
+            return;
+        for (Train zug : Create.RAILWAYS.trains.values()) {
+            for (Carriage waggon : zug.carriages) {
+                waggon.forEachPresentEntity(entity -> {
+                    if (entity.level() instanceof ServerLevel level && entity.isAlive())
+                        waggonTick(level, entity);
+                });
+            }
+        }
+    }
+
+    private static void waggonTick(ServerLevel level, AbstractContraptionEntity entity) {
+        List<BlockPos> positionen = lampen(entity);
+        if (positionen.isEmpty())
+            return;
+
+        Vec3 jetzt = entity.position();
+        Vec3 vorher = LETZTE_POSITION.put(entity, jetzt);
+        Vec3 bewegung = vorher == null ? Vec3.ZERO : jetzt.subtract(vorher);
+        // Spruenge (Portale, Neuladen) nicht als Fahrt werten.
+        boolean faehrt = bewegung.lengthSqr() > 0.0025 && bewegung.lengthSqr() < 64;
+
+        for (BlockPos pos : positionen) {
+            BlockState state = zustand(entity, pos);
+            if (state == null)
+                continue;
+            var facing = state.getValue(LampenBlock.FACING);
+            Vec3 richtung = entity.applyRotation(
+                new Vec3(facing.getStepX(), facing.getStepY(), facing.getStepZ()), 1f);
+
+            if (faehrt && state.getBlock() instanceof WechsellichtBlock) {
+                double anteil = richtung.dot(bewegung.normalize());
+                // Seitlich montierte Lampen behalten ihre Farbe.
+                if (Math.abs(anteil) > 0.5) {
+                    state = state.setValue(WechsellichtBlock.ROT, anteil < 0);
+                    ersetze(entity, pos, state);
+                }
+            }
+
+            LichtModus modus = state.getValue(LampenBlock.MODUS);
+            LampenArt art = ((LampenBlock) state.getBlock()).art();
+            boolean rot = state.getBlock() instanceof WechsellichtBlock && state.getValue(WechsellichtBlock.ROT);
+            if (modus == LichtModus.AUS || art == LampenArt.SCHLUSS || rot)
+                continue;
+
+            Vec3 lampe = entity.toGlobalVector(Vec3.atCenterOf(pos), 1f);
+            LichtscheinBlock.setzen(level, BlockPos.containing(lampe.add(richtung.scale(2))));
+            LichtscheinBlock.setzen(level, BlockPos.containing(lampe.add(richtung.scale(7))));
+            if (modus == LichtModus.FERN)
+                LichtscheinBlock.setzen(level, BlockPos.containing(lampe.add(richtung.scale(13))));
+        }
+    }
+
+    public static void beenden() {
+        // Laufende Gruesse sauber abschliessen, damit nichts auf Fernlicht stehen bleibt.
+        GRUESSE.values().forEach(g -> grussSchritt(g, false));
+        GRUESSE.clear();
+        LETZTE_POSITION.clear();
+        LAMPEN.clear();
+        SPERRE.clear();
+        LichtscheinBlock.vergessen();
+    }
+}

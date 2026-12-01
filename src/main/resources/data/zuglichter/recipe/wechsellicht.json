@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "zuglichter:frontscheinwerfer"
+    },
+    {
+      "item": "zuglichter:schlusslicht"
+    }
+  ],
+  "result": {
+    "id": "zuglichter:wechsellicht",
+    "count": 1
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "variants": {
+    "facing=up,modus=aus": {
+      "model": "zuglichter:block/frontscheinwerfer_aus"
+    },
+    "facing=up,modus=an": {
+      "model": "zuglichter:block/frontscheinwerfer_an"
+    },
+    "facing=up,modus=fern": {
+      "model": "zuglichter:block/frontscheinwerfer_fern"
+    },
+    "facing=down,modus=aus": {
+      "model": "zuglichter:block/frontscheinwerfer_aus",
+      "x": 180
+    },
+    "facing=down,modus=an": {
+      "model": "zuglichter:block/frontscheinwerfer_an",
+      "x": 180
+    },
+    "facing=down,modus=fern": {
+      "model": "zuglichter:block/frontscheinwerfer_fern",
+      "x": 180
+    },
+    "facing=north,modus=aus": {
+      "model": "zuglichter:block/frontscheinwerfer_aus",
+      "x": 90
+    },
+    "facing=north,modus=an": {
+      "model": "zuglichter:block/frontscheinwerfer_an",
+      "x": 90
+    },
+    "facing=north,modus=fern": {
+      "model": "zuglichter:block/frontscheinwerfer_fern",
+      "x": 90
+    },
+    "facing=south,modus=aus": {
+      "model": "zuglichter:block/frontscheinwerfer_aus",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,modus=an": {
+      "model": "zuglichter:block/frontscheinwerfer_an",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,modus=fern": {
+      "model": "zuglichter:block/frontscheinwerfer_fern",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,modus=aus": {
+      "model": "zuglichter:block/frontscheinwerfer_aus",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,modus=an": {
+      "model": "zuglichter:block/frontscheinwerfer_an",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,modus=fern": {
+      "model": "zuglichter:block/frontscheinwerfer_fern",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west,modus=aus": {
+      "model": "zuglichter:block/frontscheinwerfer_aus",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,modus=an": {
+      "model": "zuglichter:block/frontscheinwerfer_an",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,modus=fern": {
+      "model": "zuglichter:block/frontscheinwerfer_fern",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

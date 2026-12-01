@@ -1,0 +1,16 @@
+{
+  "itemGroup.zuglichter": "Zuglichter",
+  "block.zuglichter.frontscheinwerfer": "Frontscheinwerfer",
+  "block.zuglichter.schlusslicht": "Schlusslicht",
+  "block.zuglichter.wechsellicht": "Wechsellicht (weiß/rot)",
+  "block.zuglichter.lichtschein": "Lichtschein",
+  "key.categories.zuglichter": "Zuglichter",
+  "key.zuglichter.schalten": "Zuglicht an/aus",
+  "key.zuglichter.gruss": "Lichtgruß",
+  "meldung.zuglichter.an": "Zuglicht AN",
+  "meldung.zuglichter.aus": "Zuglicht AUS",
+  "meldung.zuglichter.gruss": "Lichtgruß!",
+  "meldung.zuglichter.kein_zug": "Kein Zug mit Lampen gefunden. Setz dich rein, stell dich dran oder schau ihn an.",
+  "meldung.zuglichter.keine_lampen": "Dieser Zug hat keine Lampen (mit Super Glue ankleben!).",
+  "meldung.zuglichter.kein_scheinwerfer": "Für den Lichtgruß braucht der Zug einen Frontscheinwerfer oder ein Wechsellicht."
+}

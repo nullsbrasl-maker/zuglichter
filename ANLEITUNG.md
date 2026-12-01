@@ -1,0 +1,52 @@
+# Create: Zuglichter (Minecraft 1.21.1, NeoForge, Create 6.0.x)
+
+## Bauen (einmalig, Windows)
+1. **Java 21 (JDK)** installieren: https://adoptium.net (Temurin 21, bei der Installation "JAVA_HOME setzen" aktivieren)
+2. ZIP **vollständig entpacken**
+3. `BAUEN.bat` doppelklicken. Beim ersten Mal wird viel heruntergeladen, das kann mehrere Minuten dauern.
+4. `build/libs/zuglichter-1.0.0.jar` zusammen mit **Create** in den `mods`-Ordner legen.
+
+Linux/macOS: `chmod +x gradlew && ./gradlew build`
+
+Alternative ohne Java auf dem PC: den Inhalt des Ordners (inklusive `.github`) in ein GitHub-Repository
+hochladen. Unter "Actions" > "Mod bauen" gibt es danach die Datei `zuglichter-jar` zum Herunterladen.
+
+Auf einem Server muss die Mod auf Server UND Client installiert sein.
+
+## Blöcke (Kreativ-Tab "Zuglichter")
+| Block | Funktion | Rezept |
+|---|---|---|
+| Frontscheinwerfer (2x) | weißes Licht, beleuchtet die Strecke, kann Lichtgruß | Eisenklumpen oben, unten und links, Fackel Mitte, Glasscheibe rechts |
+| Schlusslicht (2x) | rotes Licht | wie oben, mit Redstone-Fackel |
+| Wechsellicht (1x) | fährt der Zug in Lampenrichtung: weiß, sonst rot | Frontscheinwerfer + Schlusslicht (formlos) |
+
+## Benutzen
+1. Lampe an eine Blockseite deines Zuges setzen (sie zeigt von der angeklickten Seite weg).
+2. Mit **Super Glue** verkleben: Die Klebe-Auswahl muss die Lampe UND den Block dahinter einschließen.
+3. Zug wie gewohnt an der Zugstation zusammenbauen.
+
+| Taste | Wirkung |
+|---|---|
+| **Ö** | Zuglicht an/aus (ganzer Zug) |
+| **H** | Lichtgruß: Fernlicht blinkt 3x, danach wieder wie vorher |
+
+Ändern: Optionen > Steuerung > Tastenbelegung > "Zuglichter".
+L ginge auch, ist aber in Minecraft schon mit den Fortschritten belegt.
+
+Die Tasten wirken auf den Zug, in dem du sitzt. Sitzt du nicht, dann auf den Zug direkt neben dir,
+sonst auf den Zug, den du anschaust (bis 48 Blöcke).
+Eine noch nicht montierte Lampe schaltest du per Rechtsklick mit leerer Hand.
+
+## Test-Checkliste
+1. Spiel startet mit Create + Zuglichter
+2. Lampen im Kreativ-Tab, richtig herum platzierbar
+3. Mit Super Glue: Lampe fährt mit. Ohne: bleibt stehen
+4. Ö schaltet alle Waggons, H blinkt
+5. Wechsellicht ändert beim Rückwärtsfahren die Farbe
+6. Nachts: Strecke vor dem Zug wird hell, keine Lichter bleiben zurück
+7. Welt neu laden: Schaltzustand bleibt erhalten
+
+## Grenzen
+- Das Umgebungslicht entsteht durch unsichtbare, kurzlebige Lichtblöcke. Bei sehr schnellen Zügen
+  hinkt es leicht nach. Mit Shadern kann es anders aussehen.
+- Waggons in nicht geladenen Chunks (sehr lange Züge) werden beim Schalten nicht erreicht.
