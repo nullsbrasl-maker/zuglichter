@@ -55,7 +55,7 @@ public final class ZugLichtSteuerung {
 
     private record HornSchluessel(UUID spieler, boolean hoch) {}
 
-    private record LaufendesHorn(AbstractContraptionEntity waggon, int art, float pegel, long ende) {}
+    private record LaufendesHorn(AbstractContraptionEntity waggon, String wahl, float pegel, long ende) {}
 
     /** Fahrtrichtung der Waggons, nur solange sie fahren. */
     private static final Map<AbstractContraptionEntity, Vec3> FAHRTRICHTUNG = new WeakHashMap<>();
@@ -110,8 +110,9 @@ public final class ZugLichtSteuerung {
             return;
         }
         if (aktion == Aktion.KLINGEL) {
-            klingeln(ziel);
-            NACHKLANG.put(ziel, ticks + 5);
+            // Die eingebaute Glocke schlaegt zweimal, eigene Sounds laufen einmal.
+            if (!klingeln(spieler.server, ziel).startsWith(KlangArt.EIGEN))
+                NACHKLANG.put(ziel, ticks + 5);
             return;
         }
 
@@ -267,22 +268,22 @@ public final class ZugLichtSteuerung {
             return;
         }
         Einstellungen werte = einstellungen(spieler.server, schluessel(ziel));
-        int art = hoch ? werte.hornHoch() : werte.hornTief();
-        HUPEN.put(schluessel, new LaufendesHorn(ziel, art, werte.pegel(), ticks + MAX_HORNDAUER));
+        String wahl = hoch ? werte.hornHoch() : werte.hornTief();
+        HUPEN.put(schluessel, new LaufendesHorn(ziel, wahl, werte.pegel(), ticks + MAX_HORNDAUER));
         PacketDistributor.sendToPlayersTrackingEntity(ziel,
-            new Pakete.HornTon(ziel.getId(), art, hoch, true, werte.pegel()));
+            new Pakete.HornTon(ziel.getId(), wahl, hoch, true, werte.pegel()));
     }
 
     private static void hornStoppen(LaufendesHorn horn, boolean hoch) {
         if (horn.waggon().isAlive())
             PacketDistributor.sendToPlayersTrackingEntity(horn.waggon(),
-                new Pakete.HornTon(horn.waggon().getId(), horn.art(), hoch, false, horn.pegel()));
+                new Pakete.HornTon(horn.waggon().getId(), horn.wahl(), hoch, false, horn.pegel()));
     }
 
     private static void abfahrtssignal(MinecraftServer server, AbstractContraptionEntity entity, UUID zug) {
         Einstellungen werte = einstellungen(server, zug);
-        entity.level().playSound(null, entity.getX(), entity.getY() + 1, entity.getZ(),
-            ZugSounds.abfahrt(werte.abfahrt()), SoundSource.BLOCKS, werte.pegel(), 1.0f);
+        PacketDistributor.sendToPlayersTrackingEntity(entity, new Pakete.Klang(entity.getId(),
+            KlangArt.ABFAHRT.ordinal(), werte.abfahrt(), werte.pegel()));
     }
 
     /** Spielt das Signal, wenn ein Zug nach laengerem Halt anfaehrt. */
@@ -346,9 +347,11 @@ public final class ZugLichtSteuerung {
 
     // ---------------------------------------------------------------- Strassenbahn
 
-    private static void klingeln(AbstractContraptionEntity entity) {
-        entity.level().playSound(null, entity.getX(), entity.getY() + 1, entity.getZ(),
-            SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 2.0f, 1.2f);
+    private static String klingeln(MinecraftServer server, AbstractContraptionEntity entity) {
+        Einstellungen werte = einstellungen(server, schluessel(entity));
+        PacketDistributor.sendToPlayersTrackingEntity(entity, new Pakete.Klang(entity.getId(),
+            KlangArt.KLINGEL.ordinal(), werte.klingel(), werte.pegel()));
+        return werte.klingel();
     }
 
     /**
@@ -515,7 +518,7 @@ public final class ZugLichtSteuerung {
             if (ticks < eintrag.getValue())
                 continue;
             if (eintrag.getKey().isAlive())
-                klingeln(eintrag.getKey());
+                klingeln(server, eintrag.getKey());
             it.remove();
         }
 

@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import de.pau.zuglichter.Pakete;
-import de.pau.zuglichter.ZugSounds;
+import de.pau.zuglichter.KlangArt;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -22,7 +22,8 @@ public class HornKlang extends AbstractTickableSoundInstance {
     private int ausklang = -1;
 
     private HornKlang(Entity waggon, Pakete.HornTon paket) {
-        super(ZugSounds.horn(paket.art(), paket.hoch()), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
+        super(KlangWahl.finden(paket.hoch() ? KlangArt.HORN_HOCH : KlangArt.HORN_TIEF, paket.wahl()),
+            SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
         this.waggon = waggon;
         this.pegel = paket.pegel();
         this.looping = true;

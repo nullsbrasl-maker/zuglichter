@@ -4,7 +4,7 @@
 1. **Java 21 (JDK)** installieren: https://adoptium.net (Temurin 21, bei der Installation "JAVA_HOME setzen" aktivieren)
 2. ZIP **vollständig entpacken**
 3. `BAUEN.bat` doppelklicken. Beim ersten Mal wird viel heruntergeladen, das kann mehrere Minuten dauern.
-4. `build/libs/zuglichter-1.3.0.jar` zusammen mit **Create** in den `mods`-Ordner legen.
+4. `build/libs/zuglichter-1.3.5.jar` zusammen mit **Create** in den `mods`-Ordner legen.
 
 Linux/macOS: `chmod +x gradlew && ./gradlew build`
 
@@ -51,7 +51,7 @@ Eine noch nicht montierte Lampe schaltest du per Rechtsklick mit leerer Hand.
 | K | Free Cam an/aus |
 | J | Free Cam: nächsten Zug verfolgen |
 | N | Free Cam: weiche Kamera |
-| WASD, Leertaste, Schleichen | Free Cam bewegen |
+| Pfeiltasten, Bild auf / Bild ab | Free Cam bewegen (ab 1.3.5) |
 | Mausrad / Sprint + Mausrad | Tempo / Zoom |
 
 Blinker links/rechts gilt in Fahrtrichtung. Steht der Zug, gilt deine Blickrichtung entlang des Zuges.
@@ -77,6 +77,27 @@ Auswahl beginnt wieder beim Standard.
 
 Neuer Block: Innenbeleuchtung (Frontscheinwerfer + Glasscheibe, formlos). Am besten an die Wagendecke.
 Alle Sounds sind selbst erzeugt (tools_sounds.py).
+
+## Neu in 1.3.5: Eigene Sounds
+1. Im Spiel U drücken (an einem Zug) und "Ordner öffnen". Ordner: `config/zuglichter/sounds/` in der Instanz.
+2. `.ogg`-Dateien (OGG Vorbis) in `horn_tief`, `horn_hoch`, `abfahrt` oder `klingel` legen.
+3. "Neu laden" drücken, dann den Sound mit ★ auswählen.
+
+- MP3/WAV zuerst z. B. mit Audacity als OGG Vorbis exportieren, am besten Mono.
+  Stereo wird markiert und ist unabhängig von der Entfernung gleich laut.
+- Horn-Sounds laufen in Schleife, solange die Taste gehalten wird (höchstens 10 Sekunden).
+- Mehrspieler: Dateien werden nicht übertragen. Jeder braucht dieselbe Datei mit demselben Namen,
+  sonst hört er den Standard.
+- Nutze nur Sounds, die du verwenden darfst, besonders in Videos.
+
+## Free-Cam-Tasten
+Pfeiltasten bewegen, Bild auf/ab geht hoch und runter. Alles änderbar unter
+Optionen > Steuerung > Tastenbelegung > "Zuglichter: Free Cam" (z. B. hoch = Leertaste).
+Solange die Free Cam an ist, lösen die Pfeile keine Blinker aus.
+
+## Test-Checkliste (1.3.5)
+- Eigene OGG-Datei erscheint nach "Neu laden" und ist im Spiel hörbar
+- Pfeile steuern die Free Cam; ohne Free Cam blinken sie wie vorher
 
 ## Test-Checkliste (1.3.0)
 - V und B hupen, solange die Taste gehalten wird, und hören beim Loslassen auf

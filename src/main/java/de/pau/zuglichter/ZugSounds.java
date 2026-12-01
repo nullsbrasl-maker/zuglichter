@@ -1,12 +1,12 @@
 package de.pau.zuglichter;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -15,19 +15,14 @@ public final class ZugSounds {
     public static final DeferredRegister<SoundEvent> SOUNDS =
         DeferredRegister.create(Registries.SOUND_EVENT, Zuglichter.MODID);
 
-    /** Namensteile der Hornarten. */
-    public static final List<String> HOERNER = List.of("lok", "ezug", "diesel", "tram");
-    /** Abfahrtssignale. */
-    public static final List<String> ABFAHRTEN = List.of("tuerpiepen", "gong", "pfiff", "doppelton");
-
     private static final Map<String, DeferredHolder<SoundEvent, SoundEvent>> ALLE = new HashMap<>();
 
     static {
-        for (String art : HOERNER) {
+        for (String art : KlangArt.HORN_TIEF.eingebaut()) {
             anmelden("horn_" + art + "_tief");
             anmelden("horn_" + art + "_hoch");
         }
-        for (String name : ABFAHRTEN)
+        for (String name : KlangArt.ABFAHRT.eingebaut())
             anmelden("abfahrt_" + name);
     }
 
@@ -36,13 +31,15 @@ public final class ZugSounds {
             ResourceLocation.fromNamespaceAndPath(Zuglichter.MODID, name))));
     }
 
-    public static SoundEvent horn(int art, boolean hoch) {
-        int index = Math.floorMod(art, HOERNER.size());
-        return ALLE.get("horn_" + HOERNER.get(index) + (hoch ? "_hoch" : "_tief")).get();
-    }
-
-    public static SoundEvent abfahrt(int art) {
-        return ALLE.get("abfahrt_" + ABFAHRTEN.get(Math.floorMod(art, ABFAHRTEN.size()))).get();
+    /** Der eingebaute Sound. Unbekannte Namen ergeben den Standard der Sorte. */
+    public static SoundEvent eingebaut(KlangArt art, String id) {
+        String name = art.eingebaut().contains(id) ? id : art.standard();
+        return switch (art) {
+            case HORN_TIEF -> ALLE.get("horn_" + name + "_tief").get();
+            case HORN_HOCH -> ALLE.get("horn_" + name + "_hoch").get();
+            case ABFAHRT -> ALLE.get("abfahrt_" + name).get();
+            case KLINGEL -> SoundEvents.NOTE_BLOCK_BELL.value();
+        };
     }
 
     private ZugSounds() {}

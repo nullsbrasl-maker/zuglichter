@@ -33,13 +33,26 @@ public final class Pakete {
     }
 
     /** Server -> Client: Horn an einem Waggon starten oder stoppen. */
-    public record HornTon(int entityId, int art, boolean hoch, boolean an, float pegel)
+    public record HornTon(int entityId, String wahl, boolean hoch, boolean an, float pegel)
         implements CustomPacketPayload {
         public static final CustomPacketPayload.Type<HornTon> TYPE = typ("horn_ton");
         public static final StreamCodec<ByteBuf, HornTon> CODEC = StreamCodec.composite(
-            ByteBufCodecs.VAR_INT, HornTon::entityId, ByteBufCodecs.VAR_INT, HornTon::art,
+            ByteBufCodecs.VAR_INT, HornTon::entityId, ByteBufCodecs.STRING_UTF8, HornTon::wahl,
             ByteBufCodecs.BOOL, HornTon::hoch, ByteBufCodecs.BOOL, HornTon::an,
             ByteBufCodecs.FLOAT, HornTon::pegel, HornTon::new);
+
+        @Override
+        public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Server -> Client: Abfahrtssignal oder Klingel einmal abspielen. */
+    public record Klang(int entityId, int art, String wahl, float pegel) implements CustomPacketPayload {
+        public static final CustomPacketPayload.Type<Klang> TYPE = typ("klang");
+        public static final StreamCodec<ByteBuf, Klang> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, Klang::entityId, ByteBufCodecs.VAR_INT, Klang::art,
+            ByteBufCodecs.STRING_UTF8, Klang::wahl, ByteBufCodecs.FLOAT, Klang::pegel, Klang::new);
 
         @Override
         public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
@@ -73,7 +86,7 @@ public final class Pakete {
     }
 
     public static void registrieren(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar netz = event.registrar("3");
+        PayloadRegistrar netz = event.registrar("4");
         netz.playToServer(LichtPaket.TYPE, LichtPaket.CODEC, (paket, kontext) -> {
             if (kontext.player() instanceof ServerPlayer spieler
                 && paket.aktion() >= 0 && paket.aktion() < Aktion.values().length)
@@ -87,8 +100,9 @@ public final class Pakete {
             if (kontext.player() instanceof ServerPlayer spieler)
                 ZugLichtSteuerung.speichern(spieler, paket.zug(), paket.werte());
         });
-        // Diese beiden Handler laufen nur auf dem Client.
+        // Diese Handler laufen nur auf dem Client.
         netz.playToClient(HornTon.TYPE, HornTon.CODEC, (paket, kontext) -> ClientEmpfang.horn(paket));
+        netz.playToClient(Klang.TYPE, Klang.CODEC, (paket, kontext) -> ClientEmpfang.klang(paket));
         netz.playToClient(MenueDaten.TYPE, MenueDaten.CODEC, (paket, kontext) -> ClientEmpfang.menue(paket));
     }
 

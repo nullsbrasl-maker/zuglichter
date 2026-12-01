@@ -70,5 +70,20 @@
   "lautstaerke.zuglichter.normal": "Normal",
   "lautstaerke.zuglichter.laut": "Laut",
   "subtitles.zuglichter.horn": "Zughorn",
-  "subtitles.zuglichter.abfahrt": "Abfahrtssignal"
+  "subtitles.zuglichter.abfahrt": "Abfahrtssignal",
+  "key.categories.zuglichter_kamera": "Zuglichter: Free Cam",
+  "key.zuglichter.cam_vor": "Kamera vorwärts",
+  "key.zuglichter.cam_zurueck": "Kamera rückwärts",
+  "key.zuglichter.cam_links": "Kamera links",
+  "key.zuglichter.cam_rechts": "Kamera rechts",
+  "key.zuglichter.cam_hoch": "Kamera hoch",
+  "key.zuglichter.cam_runter": "Kamera runter",
+  "menue.zuglichter.klingel": "Klingel",
+  "menue.zuglichter.klingeln": "Klingeln",
+  "menue.zuglichter.ordner": "Ordner öffnen",
+  "menue.zuglichter.neu_laden": "Neu laden",
+  "menue.zuglichter.eigen": "★ %s",
+  "menue.zuglichter.eigen_stereo": "★ %s (Stereo)",
+  "menue.zuglichter.fehlt": "%s (fehlt)",
+  "klingel.zuglichter.glocke": "Glocke"
 }

@@ -20,6 +20,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 @Mod(value = Zuglichter.MODID, dist = Dist.CLIENT)
@@ -73,7 +74,11 @@ public class ZuglichterClient {
     }
 
     public ZuglichterClient(IEventBus modBus) {
-        modBus.addListener(RegisterKeyMappingsEvent.class, event -> ALLE.forEach(event::register));
+        modBus.addListener(RegisterKeyMappingsEvent.class, event -> {
+            ALLE.forEach(event::register);
+            KameraTasten.ALLE.forEach(event::register);
+        });
+        modBus.addListener(AddPackFindersEvent.class, EigeneSounds::paketAnmelden);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> tasten());
         FreieKamera.registrieren();
     }
@@ -87,7 +92,8 @@ public class ZuglichterClient {
         hochGedrueckt = horn(HORN_HOCH, hochGedrueckt, true);
         for (ZugTaste eintrag : ZUGTASTEN)
             while (eintrag.taste().consumeClick())
-                PacketDistributor.sendToServer(new LichtPaket(eintrag.aktion().ordinal()));
+                if (!KameraTasten.belegtVonKamera(eintrag.taste()))
+                    PacketDistributor.sendToServer(new LichtPaket(eintrag.aktion().ordinal()));
         while (KAMERA.consumeClick())
             FreieKamera.umschalten();
         while (VERFOLGEN.consumeClick())

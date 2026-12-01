@@ -5,6 +5,7 @@ import java.util.Comparator;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 
 import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.player.LocalPlayer;
@@ -200,6 +201,10 @@ public final class FreieKamera {
         kamera.zo = kamera.zOld = kamera.getZ();
     }
 
+    private static int achse(KeyMapping plus, KeyMapping minus) {
+        return (KameraTasten.gedrueckt(plus) ? 1 : 0) - (KameraTasten.gedrueckt(minus) ? 1 : 0);
+    }
+
     private static void tick() {
         if (!aktiv())
             return;
@@ -213,9 +218,9 @@ public final class FreieKamera {
             return;
 
         Options o = mc.options;
-        double vor = (o.keyUp.isDown() ? 1 : 0) - (o.keyDown.isDown() ? 1 : 0);
-        double seit = (o.keyRight.isDown() ? 1 : 0) - (o.keyLeft.isDown() ? 1 : 0);
-        double hoch = (o.keyJump.isDown() ? 1 : 0) - (o.keyShift.isDown() ? 1 : 0);
+        double vor = achse(KameraTasten.VOR, KameraTasten.ZURUECK);
+        double seit = achse(KameraTasten.RECHTS, KameraTasten.LINKS);
+        double hoch = achse(KameraTasten.HOCH, KameraTasten.RUNTER);
 
         double winkel = Math.toRadians(mc.player.getYRot());
         Vec3 vorn = new Vec3(-Math.sin(winkel), 0, Math.cos(winkel));
