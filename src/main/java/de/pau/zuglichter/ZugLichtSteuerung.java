@@ -9,6 +9,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
+import de.pau.zuglichter.anzeige.AnzeigeServer;
+import de.pau.zuglichter.anzeige.ZugAnzeigen;
+
 import com.simibubi.create.Create;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.Contraption;
@@ -99,6 +102,14 @@ public final class ZugLichtSteuerung {
 
         if (aktion == Aktion.MENUE) {
             menueOeffnen(spieler, ziel);
+            return;
+        }
+        if (aktion == Aktion.ANZEIGEN) {
+            List<UUID> anzeigen = ZugAnzeigen.sammeln(alleWaggons(ziel));
+            if (anzeigen.isEmpty())
+                melden(spieler, "meldung.zuglichter.keine_anzeige");
+            else
+                AnzeigeServer.oeffnen(spieler, anzeigen.get(0), anzeigen);
             return;
         }
         if (aktion == Aktion.ABFAHRT) {
@@ -234,7 +245,7 @@ public final class ZugLichtSteuerung {
         return zug != null ? zug.id : entity.getUUID();
     }
 
-    private static List<AbstractContraptionEntity> alleWaggons(AbstractContraptionEntity entity) {
+    public static List<AbstractContraptionEntity> alleWaggons(AbstractContraptionEntity entity) {
         List<AbstractContraptionEntity> ergebnis = new ArrayList<>();
         Train zug = zugVon(entity);
         if (zug != null) {

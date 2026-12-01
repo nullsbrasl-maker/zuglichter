@@ -11,6 +11,11 @@ jobs:
           distribution: 'temurin'
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew && ./gradlew build
+      - name: Mixin-Ziel pruefen
+        run: |
+          for jar in $(find build/moddev/artifacts -name '*.jar'); do
+            javap -p -cp "$jar" net.minecraft.client.player.LocalPlayer 2>/dev/null && break
+          done | grep 'boolean isControlledCamera()'
       - uses: actions/upload-artifact@v4
         with:
           name: zuglichter-jar

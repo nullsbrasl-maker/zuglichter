@@ -1,5 +1,7 @@
 package de.pau.zuglichter;
 
+import de.pau.zuglichter.anzeige.Anzeige;
+import de.pau.zuglichter.anzeige.AnzeigeServer;
 import de.pau.zuglichter.client.ClientEmpfang;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.UUIDUtil;
@@ -85,8 +87,44 @@ public final class Pakete {
         }
     }
 
+    /** Server -> Client: Anzeigen-Editor oeffnen. */
+    public record AnzeigeOeffnen(Anzeige anzeige, int imZug) implements CustomPacketPayload {
+        public static final CustomPacketPayload.Type<AnzeigeOeffnen> TYPE = typ("anzeige_oeffnen");
+        public static final StreamCodec<ByteBuf, AnzeigeOeffnen> CODEC = StreamCodec.composite(
+            Anzeige.CODEC, AnzeigeOeffnen::anzeige, ByteBufCodecs.VAR_INT, AnzeigeOeffnen::imZug, AnzeigeOeffnen::new);
+
+        @Override
+        public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Client -> Server: Editor gespeichert. */
+    public record AnzeigeSpeichern(Anzeige anzeige, boolean ganzerZug) implements CustomPacketPayload {
+        public static final CustomPacketPayload.Type<AnzeigeSpeichern> TYPE = typ("anzeige_speichern");
+        public static final StreamCodec<ByteBuf, AnzeigeSpeichern> CODEC = StreamCodec.composite(
+            Anzeige.CODEC, AnzeigeSpeichern::anzeige, ByteBufCodecs.BOOL, AnzeigeSpeichern::ganzerZug, AnzeigeSpeichern::new);
+
+        @Override
+        public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    /** Server -> Client: aktueller Inhalt einer Anzeige. */
+    public record AnzeigeStand(UUID id, Anzeige anzeige) implements CustomPacketPayload {
+        public static final CustomPacketPayload.Type<AnzeigeStand> TYPE = typ("anzeige_stand");
+        public static final StreamCodec<ByteBuf, AnzeigeStand> CODEC = StreamCodec.composite(
+            UUIDUtil.STREAM_CODEC, AnzeigeStand::id, Anzeige.CODEC, AnzeigeStand::anzeige, AnzeigeStand::new);
+
+        @Override
+        public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     public static void registrieren(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar netz = event.registrar("4");
+        PayloadRegistrar netz = event.registrar("5");
         netz.playToServer(LichtPaket.TYPE, LichtPaket.CODEC, (paket, kontext) -> {
             if (kontext.player() instanceof ServerPlayer spieler
                 && paket.aktion() >= 0 && paket.aktion() < Aktion.values().length)
@@ -100,9 +138,17 @@ public final class Pakete {
             if (kontext.player() instanceof ServerPlayer spieler)
                 ZugLichtSteuerung.speichern(spieler, paket.zug(), paket.werte());
         });
+        netz.playToServer(AnzeigeSpeichern.TYPE, AnzeigeSpeichern.CODEC, (paket, kontext) -> {
+            if (kontext.player() instanceof ServerPlayer spieler)
+                AnzeigeServer.speichern(spieler, paket.anzeige(), paket.ganzerZug());
+        });
         // Diese Handler laufen nur auf dem Client.
         netz.playToClient(HornTon.TYPE, HornTon.CODEC, (paket, kontext) -> ClientEmpfang.horn(paket));
         netz.playToClient(Klang.TYPE, Klang.CODEC, (paket, kontext) -> ClientEmpfang.klang(paket));
+        netz.playToClient(AnzeigeOeffnen.TYPE, AnzeigeOeffnen.CODEC,
+            (paket, kontext) -> ClientEmpfang.editor(paket));
+        netz.playToClient(AnzeigeStand.TYPE, AnzeigeStand.CODEC,
+            (paket, kontext) -> ClientEmpfang.stand(paket));
         netz.playToClient(MenueDaten.TYPE, MenueDaten.CODEC, (paket, kontext) -> ClientEmpfang.menue(paket));
     }
 

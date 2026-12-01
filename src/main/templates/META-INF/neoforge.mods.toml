@@ -9,6 +9,9 @@ displayName = "Create: Zuglichter"
 authors = "Pau"
 description = '''Zuglichter fuer selbstgebaute Create-Zuege, mit Lichtgruss.'''
 
+[[mixins]]
+config = "zuglichter.mixins.json"
+
 [[dependencies.zuglichter]]
 modId = "neoforge"
 type = "required"

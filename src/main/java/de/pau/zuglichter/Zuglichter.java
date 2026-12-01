@@ -1,6 +1,16 @@
 package de.pau.zuglichter;
 
+import de.pau.zuglichter.anzeige.AnzeigeBlock;
+import de.pau.zuglichter.anzeige.AnzeigeBlockEntity;
+import de.pau.zuglichter.anzeige.AnzeigeServer;
+import de.pau.zuglichter.anzeige.ZugAnzeigen;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.registries.DeferredItem;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
@@ -42,6 +52,18 @@ public class Zuglichter {
     public static final DeferredBlock<LampenBlock> INNENLICHT =
         BLOCKS.register("innenlicht", () -> new LampenBlock(LampenArt.INNEN, lampe(LampenArt.INNEN)));
 
+    public static final DeferredBlock<AnzeigeBlock> ZIELANZEIGE =
+        BLOCKS.register("zielanzeige", () -> new AnzeigeBlock(BlockBehaviour.Properties.of()
+            .strength(0.8f).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredItem<Item> WERKZEUG =
+        ITEMS.register("anzeigen_werkzeug", () -> new Item(new Item.Properties().stacksTo(1)));
+
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+        DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AnzeigeBlockEntity>> ANZEIGE_TYP =
+        BLOCK_ENTITIES.register("zielanzeige", () -> BlockEntityType.Builder
+            .of(AnzeigeBlockEntity::new, ZIELANZEIGE.get()).build(null));
+
     /** Unsichtbarer Hilfsblock, der die Umgebung vor einem Zug beleuchtet. */
     public static final DeferredBlock<LichtscheinBlock> LICHTSCHEIN =
         BLOCKS.register("lichtschein", () -> new LichtscheinBlock(BlockBehaviour.Properties.of()
@@ -59,6 +81,8 @@ public class Zuglichter {
                 ausgabe.accept(BLINKER.get());
                 ausgabe.accept(BREMSLICHT.get());
                 ausgabe.accept(INNENLICHT.get());
+                ausgabe.accept(ZIELANZEIGE.get());
+                ausgabe.accept(WERKZEUG.get());
             })
             .build());
 
@@ -69,6 +93,7 @@ public class Zuglichter {
         ITEMS.registerSimpleBlockItem(BLINKER);
         ITEMS.registerSimpleBlockItem(BREMSLICHT);
         ITEMS.registerSimpleBlockItem(INNENLICHT);
+        ITEMS.registerSimpleBlockItem(ZIELANZEIGE);
     }
 
     private static BlockBehaviour.Properties lampe(LampenArt art) {
@@ -83,6 +108,13 @@ public class Zuglichter {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         TABS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
+        modBus.addListener(FMLCommonSetupEvent.class, e -> e.enqueueWork(ZugAnzeigen::anmelden));
+        NeoForge.EVENT_BUS.addListener(PlayerEvent.PlayerLoggedInEvent.class, e -> {
+            if (e.getEntity() instanceof ServerPlayer spieler)
+                AnzeigeServer.alleSenden(spieler);
+        });
+        NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, e -> AnzeigeServer.vergessen());
         ZugSounds.SOUNDS.register(modBus);
         modBus.addListener(RegisterPayloadHandlersEvent.class, Pakete::registrieren);
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> ZugLichtSteuerung.tick(e.getServer()));

@@ -16,7 +16,9 @@ import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
@@ -78,6 +80,12 @@ public class ZuglichterClient {
             ALLE.forEach(event::register);
             KameraTasten.ALLE.forEach(event::register);
         });
+        modBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
+            event -> event.registerBlockEntityRenderer(Zuglichter.ANZEIGE_TYP.get(), AnzeigeRenderer::new));
+        NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> {
+            AnzeigeCache.leeren();
+            Kamerafahrt.leeren();
+        });
         modBus.addListener(AddPackFindersEvent.class, EigeneSounds::paketAnmelden);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> tasten());
         FreieKamera.registrieren();
@@ -100,5 +108,13 @@ public class ZuglichterClient {
             FreieKamera.verfolgen();
         while (WEICH.consumeClick())
             FreieKamera.weich();
+        while (KameraTasten.PUNKT.consumeClick())
+            FreieKamera.punktSetzen();
+        while (KameraTasten.FAHRT.consumeClick())
+            FreieKamera.fahrt();
+        while (KameraTasten.LOESCHEN.consumeClick())
+            FreieKamera.punkteLoeschen();
+        while (KameraTasten.ZIELEN.consumeClick())
+            FreieKamera.anvisieren();
     }
 }

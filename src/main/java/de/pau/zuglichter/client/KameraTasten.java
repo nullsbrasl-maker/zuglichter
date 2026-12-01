@@ -35,6 +35,12 @@ public final class KameraTasten {
     static final KeyMapping HOCH = taste("cam_hoch", GLFW.GLFW_KEY_PAGE_UP);
     static final KeyMapping RUNTER = taste("cam_runter", GLFW.GLFW_KEY_PAGE_DOWN);
 
+    static final KeyMapping PUNKT = taste("cam_punkt", GLFW.GLFW_KEY_COMMA);
+    static final KeyMapping FAHRT = taste("cam_fahrt", GLFW.GLFW_KEY_PERIOD);
+    // Ruecktaste: "-" waere auf deutschen Tastaturen zugleich Minecrafts Befehlstaste.
+    static final KeyMapping LOESCHEN = taste("cam_loeschen", GLFW.GLFW_KEY_BACKSPACE);
+    static final KeyMapping ZIELEN = taste("cam_zielen", GLFW.GLFW_KEY_O);
+
     private static KeyMapping taste(String name, int code) {
         KeyMapping mapping = new KeyMapping("key.zuglichter." + name,
             NUR_KAMERA, InputConstants.Type.KEYSYM, code, "key.categories.zuglichter_kamera");

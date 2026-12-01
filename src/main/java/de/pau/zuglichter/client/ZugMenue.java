@@ -24,7 +24,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 /** Eigenes Menue: Sounds des Zuges waehlen, anhoeren und Funktionen schalten. */
 public class ZugMenue extends Screen {
     private static final int BREITE = 280;
-    private static final int HOEHE = 216;
+    private static final int HOEHE = 238;
     private static final List<String> LAUTSTAERKEN = List.of("leise", "normal", "laut");
 
     private final Pakete.MenueDaten daten;
@@ -81,6 +81,10 @@ public class ZugMenue extends Screen {
         funktion(0, 6, "menue.zuglichter.gruss", Aktion.GRUSS);
         funktion(1, 6, "menue.zuglichter.signal", Aktion.ABFAHRT);
         funktion(2, 6, "menue.zuglichter.klingeln", Aktion.KLINGEL);
+
+        addRenderableWidget(Button.builder(Component.translatable("menue.zuglichter.anzeigen"),
+                k -> PacketDistributor.sendToServer(new LichtPaket(Aktion.ANZEIGEN.ordinal())))
+            .bounds(links + 10, zeile(8), BREITE - 20, 20).build());
 
         knopf(0, 7, "menue.zuglichter.ordner", () -> {
             EigeneSounds.soundOrdner().toFile().mkdirs();

@@ -17,13 +17,12 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
- * Freie Kamera zum Filmen. Die Spielfigur bleibt stehen oder sitzen. Die Kamera ist eine
+ * Freie Kamera zum Filmen. Die Spielfigur bleibt mit WASD steuerbar. Die Kamera ist eine
  * Hilfs-Entity, die nur auf dem eigenen PC existiert und nie in die Welt eingefuegt wird.
  */
 public final class FreieKamera {
@@ -35,12 +34,19 @@ public final class FreieKamera {
     private static double zoom = 1.0;
     private static boolean weich;
 
+    /** Zug, den die Kamera im Blick behaelt. */
+    private static AbstractContraptionEntity blickZiel;
+    /** Eigene Blickrichtung bei Kamerafahrt und Anvisieren, sonst bestimmt die Maus. */
+    private static boolean eigenerBlick;
+    private static float blickYaw;
+    private static float blickPitch;
+    private static float altBlickYaw;
+    private static float altBlickPitch;
+
     // Einstellungen, die beim Beenden wiederhergestellt werden
     private static boolean altHud;
     private static boolean altKino;
     private static CameraType altAnsicht;
-    private static float altYaw;
-    private static float altPitch;
 
     private FreieKamera() {}
 
@@ -51,19 +57,6 @@ public final class FreieKamera {
     public static void registrieren() {
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, e -> tick());
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, e -> beenden());
-        NeoForge.EVENT_BUS.addListener(MovementInputUpdateEvent.class, e -> {
-            if (!aktiv())
-                return;
-            var eingabe = e.getInput();
-            eingabe.forwardImpulse = 0;
-            eingabe.leftImpulse = 0;
-            eingabe.up = false;
-            eingabe.down = false;
-            eingabe.left = false;
-            eingabe.right = false;
-            eingabe.jumping = false;
-            eingabe.shiftKeyDown = false;
-        });
         // Beim Filmen nichts abbauen, setzen oder schlagen
         NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, e -> {
             if (aktiv()) {
@@ -80,8 +73,13 @@ public final class FreieKamera {
             LocalPlayer spieler = Minecraft.getInstance().player;
             if (aktiv() && spieler != null) {
                 float anteil = (float) e.getPartialTick();
-                e.setYaw(spieler.getViewYRot(anteil));
-                e.setPitch(spieler.getViewXRot(anteil));
+                if (eigenerBlick) {
+                    e.setYaw(Mth.rotLerp(anteil, altBlickYaw, blickYaw));
+                    e.setPitch(Mth.lerp(anteil, altBlickPitch, blickPitch));
+                } else {
+                    e.setYaw(spieler.getViewYRot(anteil));
+                    e.setPitch(spieler.getViewXRot(anteil));
+                }
             }
         });
         NeoForge.EVENT_BUS.addListener(ViewportEvent.ComputeFov.class, e -> {
@@ -119,8 +117,6 @@ public final class FreieKamera {
         altHud = optionen.hideGui;
         altKino = optionen.smoothCamera;
         altAnsicht = optionen.getCameraType();
-        altYaw = mc.player.getYRot();
-        altPitch = mc.player.getXRot();
 
         Vec3 start = mc.player.getEyePosition();
         kamera = new Marker(EntityType.MARKER, mc.level);
@@ -142,12 +138,13 @@ public final class FreieKamera {
         Minecraft mc = Minecraft.getInstance();
         kamera = null;
         ziel = null;
+        blickZiel = null;
+        eigenerBlick = false;
+        Kamerafahrt.anhalten();
         mc.options.hideGui = altHud;
         mc.options.smoothCamera = altKino;
         mc.options.setCameraType(altAnsicht);
         if (mc.player != null) {
-            mc.player.setYRot(altYaw);
-            mc.player.setXRot(altPitch);
             mc.setCameraEntity(mc.player);
         }
     }
@@ -162,17 +159,13 @@ public final class FreieKamera {
             melden("meldung.zuglichter.verfolgen_aus");
             return;
         }
-        Minecraft mc = Minecraft.getInstance();
-        Vec3 ort = kamera.position();
-        ziel = mc.level.getEntitiesOfClass(AbstractContraptionEntity.class, kamera.getBoundingBox().inflate(64))
-            .stream()
-            .min(Comparator.comparingDouble(e -> e.position().distanceToSqr(ort)))
-            .orElse(null);
+        Kamerafahrt.anhalten();
+        ziel = naechsterZug();
         if (ziel == null) {
             melden("meldung.zuglichter.nichts_zu_verfolgen");
             return;
         }
-        abstand = ort.subtract(ziel.position());
+        abstand = kamera.position().subtract(ziel.position());
         melden("meldung.zuglichter.verfolgen_an");
     }
 
@@ -181,6 +174,113 @@ public final class FreieKamera {
         if (aktiv())
             Minecraft.getInstance().options.smoothCamera = weich;
         melden(weich ? "meldung.zuglichter.weich_an" : "meldung.zuglichter.weich_aus");
+    }
+
+    // ---------------------------------------------------------------- Kamerafahrt und Anvisieren
+
+    private static float kameraYaw() {
+        return eigenerBlick ? blickYaw : Minecraft.getInstance().player.getYRot();
+    }
+
+    private static float kameraPitch() {
+        return eigenerBlick ? blickPitch : Minecraft.getInstance().player.getXRot();
+    }
+
+    private static void blickSetzen(float yaw, float pitch) {
+        if (!eigenerBlick) {
+            blickYaw = kameraYaw();
+            blickPitch = kameraPitch();
+            eigenerBlick = true;
+        }
+        altBlickYaw = blickYaw;
+        altBlickPitch = blickPitch;
+        blickYaw = yaw;
+        blickPitch = pitch;
+    }
+
+    /** Uebergibt den Blick wieder an die Maus, ohne dass das Bild springt. */
+    private static void blickFreigeben() {
+        if (!eigenerBlick)
+            return;
+        LocalPlayer spieler = Minecraft.getInstance().player;
+        if (spieler != null) {
+            spieler.setYRot(blickYaw);
+            spieler.setXRot(blickPitch);
+            spieler.yRotO = blickYaw;
+            spieler.xRotO = blickPitch;
+        }
+        eigenerBlick = false;
+    }
+
+    public static void punktSetzen() {
+        if (!aktiv() || Kamerafahrt.laeuft())
+            return;
+        boolean ok = Kamerafahrt.hinzufuegen(
+            new Kamerafahrt.Punkt(kamera.position(), kameraYaw(), kameraPitch(), zoom));
+        Minecraft.getInstance().player.displayClientMessage(ok
+            ? Component.translatable("meldung.zuglichter.punkt", Kamerafahrt.anzahl())
+            : Component.translatable("meldung.zuglichter.punkte_voll"), true);
+    }
+
+    public static void fahrt() {
+        if (!aktiv())
+            return;
+        if (Kamerafahrt.laeuft()) {
+            Kamerafahrt.anhalten();
+            blickFreigeben();
+            melden("meldung.zuglichter.fahrt_stopp");
+            return;
+        }
+        Kamerafahrt.Punkt start = Kamerafahrt.starten();
+        if (start == null) {
+            melden("meldung.zuglichter.zu_wenig_punkte");
+            return;
+        }
+        ziel = null;
+        blickZiel = null;
+        schwung = Vec3.ZERO;
+        kamera.setPos(start.ort().x, start.ort().y, start.ort().z);
+        merken();
+        blickSetzen(start.yaw(), start.pitch());
+        altBlickYaw = blickYaw;
+        altBlickPitch = blickPitch;
+        zoom = start.zoom();
+    }
+
+    public static void punkteLoeschen() {
+        if (!aktiv())
+            return;
+        Kamerafahrt.leeren();
+        if (blickZiel == null)
+            blickFreigeben();
+        melden("meldung.zuglichter.punkte_geloescht");
+    }
+
+    public static void anvisieren() {
+        if (!aktiv())
+            return;
+        if (blickZiel != null) {
+            blickZiel = null;
+            blickFreigeben();
+            melden("meldung.zuglichter.zielen_aus");
+            return;
+        }
+        blickZiel = naechsterZug();
+        if (blickZiel == null) {
+            melden("meldung.zuglichter.nichts_zu_verfolgen");
+            return;
+        }
+        Kamerafahrt.anhalten();
+        melden("meldung.zuglichter.zielen_an");
+    }
+
+    private static AbstractContraptionEntity naechsterZug() {
+        Vec3 ort = kamera.position();
+        return Minecraft.getInstance().level
+            .getEntitiesOfClass(AbstractContraptionEntity.class, kamera.getBoundingBox().inflate(96))
+            .stream()
+            .min(Comparator.comparingDouble(e -> e.position().distanceToSqr(ort)))
+            .orElse(null);
     }
 
     private static void mausrad(InputEvent.MouseScrollingEvent event) {
@@ -222,7 +322,7 @@ public final class FreieKamera {
         double seit = achse(KameraTasten.RECHTS, KameraTasten.LINKS);
         double hoch = achse(KameraTasten.HOCH, KameraTasten.RUNTER);
 
-        double winkel = Math.toRadians(mc.player.getYRot());
+        double winkel = Math.toRadians(kameraYaw());
         Vec3 vorn = new Vec3(-Math.sin(winkel), 0, Math.cos(winkel));
         Vec3 rechts = new Vec3(-vorn.z, 0, vorn.x);
         Vec3 wunsch = vorn.scale(vor).add(rechts.scale(seit)).add(0, hoch, 0);
@@ -231,9 +331,20 @@ public final class FreieKamera {
         wunsch = wunsch.scale(tempo * (o.keySprint.isDown() ? 3 : 1));
         schwung = weich ? schwung.scale(0.88).add(wunsch.scale(0.12)) : wunsch;
 
+        if (Kamerafahrt.laeuft() && wunsch.lengthSqr() > 0) {
+            // Wer selbst steuert, bricht die Fahrt ab.
+            Kamerafahrt.anhalten();
+            blickFreigeben();
+        }
+
         merken();
         Vec3 neu;
-        if (ziel != null && ziel.isAlive()) {
+        if (Kamerafahrt.laeuft()) {
+            Kamerafahrt.Punkt punkt = Kamerafahrt.weiter(tempo);
+            neu = punkt.ort();
+            zoom = punkt.zoom();
+            blickSetzen(blickYaw + Mth.wrapDegrees(punkt.yaw() - blickYaw), punkt.pitch());
+        } else if (ziel != null && ziel.isAlive()) {
             abstand = abstand.add(schwung);
             neu = ziel.position().add(abstand);
         } else {
@@ -243,8 +354,26 @@ public final class FreieKamera {
         kamera.setPos(neu.x, neu.y, neu.z);
         kamera.yRotO = kamera.getYRot();
         kamera.xRotO = kamera.getXRot();
-        kamera.setYRot(mc.player.getYRot());
-        kamera.setXRot(mc.player.getXRot());
+        if (blickZiel != null) {
+            if (blickZiel.isAlive()) {
+                Vec3 hin = blickZiel.getBoundingBox().getCenter().subtract(neu);
+                float yaw = (float) Math.toDegrees(Math.atan2(-hin.x, hin.z));
+                float pitch = (float) -Math.toDegrees(Math.atan2(hin.y, Math.hypot(hin.x, hin.z)));
+                float jetzt = kameraYaw();
+                blickSetzen(jetzt + Mth.wrapDegrees(yaw - jetzt), pitch);
+            } else {
+                blickZiel = null;
+                blickFreigeben();
+            }
+        } else if (eigenerBlick && !Kamerafahrt.laeuft()) {
+            // Nach der Fahrt: letzter Schritt wurde schon gezeigt
+            if (altBlickYaw == blickYaw && altBlickPitch == blickPitch)
+                blickFreigeben();
+            else
+                blickSetzen(blickYaw, blickPitch);
+        }
+        kamera.setYRot(kameraYaw());
+        kamera.setXRot(kameraPitch());
         if (o.getCameraType() != CameraType.FIRST_PERSON)
             o.setCameraType(CameraType.FIRST_PERSON);
     }

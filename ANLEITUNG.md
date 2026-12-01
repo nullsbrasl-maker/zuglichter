@@ -4,7 +4,7 @@
 1. **Java 21 (JDK)** installieren: https://adoptium.net (Temurin 21, bei der Installation "JAVA_HOME setzen" aktivieren)
 2. ZIP **vollständig entpacken**
 3. `BAUEN.bat` doppelklicken. Beim ersten Mal wird viel heruntergeladen, das kann mehrere Minuten dauern.
-4. `build/libs/zuglichter-1.3.5.jar` zusammen mit **Create** in den `mods`-Ordner legen.
+4. `build/libs/zuglichter-1.5.0.jar` zusammen mit **Create** in den `mods`-Ordner legen.
 
 Linux/macOS: `chmod +x gradlew && ./gradlew build`
 
@@ -77,6 +77,38 @@ Auswahl beginnt wieder beim Standard.
 
 Neuer Block: Innenbeleuchtung (Frontscheinwerfer + Glasscheibe, formlos). Am besten an die Wagendecke.
 Alle Sounds sind selbst erzeugt (tools_sounds.py).
+
+## Neu in 1.5.0
+
+### Zielanzeige
+| Gegenstand | Rezept (formlos) |
+|---|---|
+| Zielanzeige | Eisenbarren + Glasscheibe + Glowstonestaub |
+| Anzeigen-Werkzeug | Eisenbarren + Redstone + gelber Farbstoff |
+
+1. Anzeige seitlich oder vorne an die Bahn setzen, mit Super Glue verkleben.
+2. Mit dem Werkzeug in der Hand rechtsklicken, auch am fahrenden Zug. Oder U > "Zielanzeigen bearbeiten".
+3. Linie, Ziel, Zusatzzeile, Farben (auch Hex-Code), Breite 1-6 Blöcke, Effekt (Normal, Blinken, Wechsel).
+   "Ganzer Zug" ändert alle Anzeigen der Bahn auf einmal. Lange Texte werden Lauftext.
+Die Tafel ragt über den Block hinaus (mittig). Direkt daneben sollte nichts davor stehen.
+Vorlagen liegen in config/zuglichter/anzeige_vorlagen.json.
+Mit Schematics kopierte Anzeigen teilen sich ihren Inhalt mit dem Original.
+
+### Free Cam
+Die Figur bleibt jetzt mit WASD steuerbar (auch am Führerstand). Die Maus dreht Kamera und Figur,
+WASD läuft deshalb in Blickrichtung der Kamera (bei Anvisieren/Kamerafahrt in Blickrichtung der Figur).
+| Taste | Wirkung |
+|---|---|
+| , | Kamerapunkt setzen |
+| . | Kamerafahrt starten/stoppen (Tempo: Mausrad) |
+| Rücktaste | alle Punkte löschen |
+| O | nächsten Zug anvisieren |
+
+### Test-Checkliste (1.5.0)
+- Anzeige zeigt "12 Gohlis-Nord", Schrift nicht gespiegelt, auch auf allen vier Seiten
+- Werkzeug öffnet den Editor in der Welt und am fahrenden Zug
+- Inhalt bleibt nach Neuladen der Welt, auf dem Zug und nach dem Auseinanderbauen
+- Free Cam: WASD bewegt die Figur, Pfeile die Kamera; K beendet sauber
 
 ## Neu in 1.3.5: Eigene Sounds
 1. Im Spiel U drücken (an einem Zug) und "Ordner öffnen". Ordner: `config/zuglichter/sounds/` in der Instanz.

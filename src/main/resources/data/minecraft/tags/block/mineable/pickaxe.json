@@ -5,6 +5,7 @@
     "zuglichter:wechsellicht",
     "zuglichter:blinker",
     "zuglichter:bremslicht",
-    "zuglichter:innenlicht"
+    "zuglichter:innenlicht",
+    "zuglichter:zielanzeige"
   ]
 }

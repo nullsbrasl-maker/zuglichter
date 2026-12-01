@@ -28,6 +28,14 @@ public final class ClientEmpfang {
             SoundInstance.createUnseededRandom(), waggon.getX(), waggon.getY() + 1, waggon.getZ()));
     }
 
+    public static void editor(Pakete.AnzeigeOeffnen paket) {
+        Minecraft.getInstance().setScreen(new AnzeigeEditor(paket.anzeige(), paket.imZug()));
+    }
+
+    public static void stand(Pakete.AnzeigeStand paket) {
+        AnzeigeCache.setze(paket.id(), paket.anzeige());
+    }
+
     public static void menue(Pakete.MenueDaten daten) {
         Minecraft.getInstance().setScreen(new ZugMenue(daten));
     }
