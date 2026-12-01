@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 public final class ZugLichtSteuerung {
     /** Dauer eines Blinkschritts in Ticks (20 Ticks = 1 Sekunde). */
@@ -42,6 +43,19 @@ public final class ZugLichtSteuerung {
     private static final Map<AbstractContraptionEntity, Lampenliste> LAMPEN = new WeakHashMap<>();
     private static final Map<UUID, Long> SPERRE = new HashMap<>();
     private static long ticks;
+
+    /** Laufende Hoerner je Spieler und Tonlage. */
+    private static final Map<HornSchluessel, LaufendesHorn> HUPEN = new HashMap<>();
+    private static final Map<UUID, Long> STEHT_SEIT = new HashMap<>();
+    /** Welchen Zug ein Spieler gerade im Menue bearbeitet. */
+    private static final Map<UUID, UUID> MENUE_ZUG = new HashMap<>();
+    /** So lange muss ein Zug stehen, damit das Anfahren als Abfahrt zaehlt. */
+    private static final int HALTEZEIT = 60;
+    private static final int MAX_HORNDAUER = 200;
+
+    private record HornSchluessel(UUID spieler, boolean hoch) {}
+
+    private record LaufendesHorn(AbstractContraptionEntity waggon, int art, float pegel, long ende) {}
 
     /** Fahrtrichtung der Waggons, nur solange sie fahren. */
     private static final Map<AbstractContraptionEntity, Vec3> FAHRTRICHTUNG = new WeakHashMap<>();
@@ -83,6 +97,18 @@ public final class ZugLichtSteuerung {
             return;
         }
 
+        if (aktion == Aktion.MENUE) {
+            menueOeffnen(spieler, ziel);
+            return;
+        }
+        if (aktion == Aktion.ABFAHRT) {
+            abfahrtssignal(spieler.server, ziel, schluessel(ziel));
+            return;
+        }
+        if (aktion == Aktion.INNENLICHT) {
+            innenlicht(spieler, alleWaggons(ziel));
+            return;
+        }
         if (aktion == Aktion.KLINGEL) {
             klingeln(ziel);
             NACHKLANG.put(ziel, ticks + 5);
@@ -217,6 +243,105 @@ public final class ZugLichtSteuerung {
         if (!ergebnis.contains(entity))
             ergebnis.add(entity);
         return ergebnis;
+    }
+
+    // ---------------------------------------------------------------- Sounds und Menue
+
+    private static Einstellungen einstellungen(MinecraftServer server, UUID zug) {
+        return ZugDaten.von(server).hole(zug);
+    }
+
+    public static void horn(ServerPlayer spieler, boolean hoch, boolean an) {
+        HornSchluessel schluessel = new HornSchluessel(spieler.getUUID(), hoch);
+        if (!an) {
+            LaufendesHorn alt = HUPEN.remove(schluessel);
+            if (alt != null)
+                hornStoppen(alt, hoch);
+            return;
+        }
+        if (spieler.isSpectator() || HUPEN.containsKey(schluessel))
+            return;
+        AbstractContraptionEntity ziel = findeZiel(spieler);
+        if (ziel == null) {
+            melden(spieler, "meldung.zuglichter.kein_zug");
+            return;
+        }
+        Einstellungen werte = einstellungen(spieler.server, schluessel(ziel));
+        int art = hoch ? werte.hornHoch() : werte.hornTief();
+        HUPEN.put(schluessel, new LaufendesHorn(ziel, art, werte.pegel(), ticks + MAX_HORNDAUER));
+        PacketDistributor.sendToPlayersTrackingEntity(ziel,
+            new Pakete.HornTon(ziel.getId(), art, hoch, true, werte.pegel()));
+    }
+
+    private static void hornStoppen(LaufendesHorn horn, boolean hoch) {
+        if (horn.waggon().isAlive())
+            PacketDistributor.sendToPlayersTrackingEntity(horn.waggon(),
+                new Pakete.HornTon(horn.waggon().getId(), horn.art(), hoch, false, horn.pegel()));
+    }
+
+    private static void abfahrtssignal(MinecraftServer server, AbstractContraptionEntity entity, UUID zug) {
+        Einstellungen werte = einstellungen(server, zug);
+        entity.level().playSound(null, entity.getX(), entity.getY() + 1, entity.getZ(),
+            ZugSounds.abfahrt(werte.abfahrt()), SoundSource.BLOCKS, werte.pegel(), 1.0f);
+    }
+
+    /** Spielt das Signal, wenn ein Zug nach laengerem Halt anfaehrt. */
+    private static void abfahrtPruefen(MinecraftServer server, Train zug) {
+        if (Math.abs(zug.speed) < 0.001) {
+            STEHT_SEIT.putIfAbsent(zug.id, ticks);
+            return;
+        }
+        Long seit = STEHT_SEIT.remove(zug.id);
+        if (seit == null || ticks - seit < HALTEZEIT || !einstellungen(server, zug.id).autoAbfahrt())
+            return;
+        // Nur ein Signal je Waggon, damit sich nichts ueberlagert; nur Zuege mit Teilen dieser Mod.
+        boolean ausgestattet = false;
+        List<AbstractContraptionEntity> waggons = new ArrayList<>();
+        for (Carriage waggon : zug.carriages)
+            waggon.forEachPresentEntity(waggons::add);
+        for (AbstractContraptionEntity waggon : waggons)
+            ausgestattet |= !lampen(waggon).isEmpty();
+        if (ausgestattet)
+            abfahrtssignal(server, waggons.get(waggons.size() / 2), zug.id);
+    }
+
+    private static void menueOeffnen(ServerPlayer spieler, AbstractContraptionEntity ziel) {
+        UUID zugId = schluessel(ziel);
+        Train zug = zugVon(ziel);
+        MENUE_ZUG.put(spieler.getUUID(), zugId);
+        PacketDistributor.sendToPlayer(spieler, new Pakete.MenueDaten(zugId,
+            zug != null ? zug.name.getString() : "Fahrzeug", einstellungen(spieler.server, zugId)));
+    }
+
+    /** Nur der Zug, dessen Menue der Server selbst geoeffnet hat, darf geaendert werden. */
+    public static void speichern(ServerPlayer spieler, UUID zug, Einstellungen werte) {
+        if (spieler.isSpectator() || !zug.equals(MENUE_ZUG.get(spieler.getUUID())))
+            return;
+        ZugDaten.von(spieler.server).setze(zug, werte.geprueft());
+    }
+
+    private static void innenlicht(ServerPlayer spieler, List<AbstractContraptionEntity> waggons) {
+        boolean vorhanden = false;
+        boolean alleAn = true;
+        for (AbstractContraptionEntity waggon : waggons)
+            for (BlockPos pos : lampen(waggon)) {
+                BlockState state = zustand(waggon, pos);
+                if (state == null || ((LampenBlock) state.getBlock()).art() != LampenArt.INNEN)
+                    continue;
+                vorhanden = true;
+                alleAn &= state.getValue(LampenBlock.MODUS) != LichtModus.AUS;
+            }
+        if (!vorhanden) {
+            melden(spieler, "meldung.zuglichter.kein_innenlicht");
+            return;
+        }
+        for (AbstractContraptionEntity waggon : waggons)
+            for (BlockPos pos : lampen(waggon)) {
+                BlockState state = zustand(waggon, pos);
+                if (state != null && ((LampenBlock) state.getBlock()).art() == LampenArt.INNEN)
+                    setzeModus(waggon, pos, alleAn ? LichtModus.AUS : LichtModus.AN);
+            }
+        melden(spieler, alleAn ? "meldung.zuglichter.innen_aus" : "meldung.zuglichter.innen_an");
     }
 
     // ---------------------------------------------------------------- Strassenbahn
@@ -394,10 +519,20 @@ public final class ZugLichtSteuerung {
             it.remove();
         }
 
+        for (var it = HUPEN.entrySet().iterator(); it.hasNext(); ) {
+            var eintrag = it.next();
+            if (ticks < eintrag.getValue().ende()
+                && server.getPlayerList().getPlayer(eintrag.getKey().spieler()) != null)
+                continue;
+            hornStoppen(eintrag.getValue(), eintrag.getKey().hoch());
+            it.remove();
+        }
+
         if (ticks % 2 != 0)
             return;
         for (Train zug : Create.RAILWAYS.trains.values()) {
             bremslichter(zug);
+            abfahrtPruefen(server, zug);
             for (Carriage waggon : zug.carriages) {
                 waggon.forEachPresentEntity(entity -> {
                     if (entity.level() instanceof ServerLevel level && entity.isAlive())
@@ -442,6 +577,11 @@ public final class ZugLichtSteuerung {
             LichtModus modus = state.getValue(LampenBlock.MODUS);
             LampenArt art = ((LampenBlock) state.getBlock()).art();
             boolean rot = state.getBlock() instanceof WechsellichtBlock && state.getValue(WechsellichtBlock.ROT);
+            if (modus != LichtModus.AUS && art == LampenArt.INNEN) {
+                Vec3 innen = entity.toGlobalVector(Vec3.atCenterOf(pos), 1f);
+                LichtscheinBlock.setzen(level, BlockPos.containing(innen.add(richtung.scale(1))));
+                continue;
+            }
             if (modus == LichtModus.AUS || (art != LampenArt.FRONT && art != LampenArt.WECHSEL) || rot)
                 continue;
 
@@ -464,6 +604,9 @@ public final class ZugLichtSteuerung {
         LETZTES_TEMPO.clear();
         BREMST_BIS.clear();
         NACHKLANG.clear();
+        HUPEN.clear();
+        STEHT_SEIT.clear();
+        MENUE_ZUG.clear();
         LichtscheinBlock.vergessen();
     }
 }

@@ -1,0 +1,74 @@
+{
+  "horn_lok_tief": {
+    "subtitle": "subtitles.zuglichter.horn",
+    "sounds": [
+      "zuglichter:horn_lok_tief"
+    ]
+  },
+  "horn_lok_hoch": {
+    "subtitle": "subtitles.zuglichter.horn",
+    "sounds": [
+      "zuglichter:horn_lok_hoch"
+    ]
+  },
+  "horn_ezug_tief": {
+    "subtitle": "subtitles.zuglichter.horn",
+    "sounds": [
+      "zuglichter:horn_ezug_tief"
+    ]
+  },
+  "horn_ezug_hoch": {
+    "subtitle": "subtitles.zuglichter.horn",
+    "sounds": [
+      "zuglichter:horn_ezug_hoch"
+    ]
+  },
+  "horn_diesel_tief": {
+    "subtitle": "subtitles.zuglichter.horn",
+    "sounds": [
+      "zuglichter:horn_diesel_tief"
+    ]
+  },
+  "horn_diesel_hoch": {
+    "subtitle": "subtitles.zuglichter.horn",
+    "sounds": [
+      "zuglichter:horn_diesel_hoch"
+    ]
+  },
+  "horn_tram_tief": {
+    "subtitle": "subtitles.zuglichter.horn",
+    "sounds": [
+      "zuglichter:horn_tram_tief"
+    ]
+  },
+  "horn_tram_hoch": {
+    "subtitle": "subtitles.zuglichter.horn",
+    "sounds": [
+      "zuglichter:horn_tram_hoch"
+    ]
+  },
+  "abfahrt_tuerpiepen": {
+    "subtitle": "subtitles.zuglichter.abfahrt",
+    "sounds": [
+      "zuglichter:abfahrt_tuerpiepen"
+    ]
+  },
+  "abfahrt_gong": {
+    "subtitle": "subtitles.zuglichter.abfahrt",
+    "sounds": [
+      "zuglichter:abfahrt_gong"
+    ]
+  },
+  "abfahrt_pfiff": {
+    "subtitle": "subtitles.zuglichter.abfahrt",
+    "sounds": [
+      "zuglichter:abfahrt_pfiff"
+    ]
+  },
+  "abfahrt_doppelton": {
+    "subtitle": "subtitles.zuglichter.abfahrt",
+    "sounds": [
+      "zuglichter:abfahrt_doppelton"
+    ]
+  }
+}

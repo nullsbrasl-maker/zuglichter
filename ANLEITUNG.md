@@ -4,7 +4,7 @@
 1. **Java 21 (JDK)** installieren: https://adoptium.net (Temurin 21, bei der Installation "JAVA_HOME setzen" aktivieren)
 2. ZIP **vollständig entpacken**
 3. `BAUEN.bat` doppelklicken. Beim ersten Mal wird viel heruntergeladen, das kann mehrere Minuten dauern.
-4. `build/libs/zuglichter-1.1.0.jar` zusammen mit **Create** in den `mods`-Ordner legen.
+4. `build/libs/zuglichter-1.3.0.jar` zusammen mit **Create** in den `mods`-Ordner legen.
 
 Linux/macOS: `chmod +x gradlew && ./gradlew build`
 
@@ -59,6 +59,29 @@ Free Cam: Die Oberfläche wird ausgeblendet (F1 blendet sie wieder ein). Am best
 die Gleise stellen. Sie reicht nur so weit wie die geladenen Chunks um deine Figur. Bei Schaden endet sie.
 Auf fremden Servern nur in Kreativ, Zuschauer oder als Operator.
 Beim Aktualisieren die alte Jar löschen; auf Servern brauchen Server und Spieler dieselbe Version.
+
+## Neu in 1.3.0
+| Taste | Wirkung |
+|---|---|
+| V (halten) | Horn tief |
+| B (halten) | Horn hoch (länger als 10 Sekunden hupt es nicht) |
+| R | Abfahrtssignal |
+| I | Innenbeleuchtung |
+| U | Zug-Menü |
+
+Im Zug-Menü wählst du pro Zug: Horn tief, Horn hoch (je 4 Arten), Abfahrtssignal (4 Arten), Lautstärke und
+ob das Signal automatisch beim Anfahren kommt (nach mindestens 3 Sekunden Halt, nur bei Zügen mit Teilen
+dieser Mod). "Anhören" spielt den Sound nur für dich. Die Auswahl wird mit der Welt gespeichert.
+Baust du den Zug an der Station auseinander und neu zusammen, ist er für Create ein neuer Zug und die
+Auswahl beginnt wieder beim Standard.
+
+Neuer Block: Innenbeleuchtung (Frontscheinwerfer + Glasscheibe, formlos). Am besten an die Wagendecke.
+Alle Sounds sind selbst erzeugt (tools_sounds.py).
+
+## Test-Checkliste (1.3.0)
+- V und B hupen, solange die Taste gehalten wird, und hören beim Loslassen auf
+- U öffnet das Menü, die Auswahl bleibt nach dem Neuladen der Welt erhalten
+- Signal beim Anfahren kommt genau einmal
 
 ## Test-Checkliste (1.1.0)
 - Blinker links/rechts auf der richtigen Seite, auch rückwärts

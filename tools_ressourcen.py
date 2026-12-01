@@ -1,6 +1,6 @@
 import json, os, random
 from PIL import Image
-R='/home/claude/zuglichter-repo/src/main/resources'
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'src/main/resources')
 def w(path, obj):
     p=f'{R}/{path}'; os.makedirs(os.path.dirname(p),exist_ok=True)
     json.dump(obj,open(p,'w',encoding='utf-8'),indent=2,ensure_ascii=False)
@@ -66,12 +66,16 @@ for _n,_l,_x in [('bremslicht_aus','rot_aus',False),('bremslicht_an','rot_an',Tr
     w(f'assets/zuglichter/models/block/{_n}.json',{'parent':'minecraft:block/block',
       'textures':{'g':'zuglichter:block/gehaeuse','l':'zuglichter:block/'+_l,'particle':'zuglichter:block/gehaeuse'},
       'elements':[box([2,0,5],[14,2,11],'g'),box([3,2,6],[13,3,10],'l',_x)]})
-for _n in ['blinker','bremslicht']:
+for _n in ['blinker','bremslicht','innenlicht']:
     w(f'assets/zuglichter/blockstates/{_n}.json',{'variants':{f'facing={f},modus={m}':
       {'model':f'zuglichter:block/{_n}_'+('aus' if m=='aus' else 'an'),**r} for f,r in {'up':{},'down':{'x':180},'north':{'x':90},'south':{'x':90,'y':180},'east':{'x':90,'y':90},'west':{'x':90,'y':270}}.items() for m in ['aus','an','fern']}})
     w(f'assets/zuglichter/models/item/{_n}.json',{'parent':f'zuglichter:block/{_n}_aus'})
     w(f'data/zuglichter/loot_table/blocks/{_n}.json',{'type':'minecraft:block','pools':[{'rolls':1,
       'entries':[{'type':'minecraft:item','name':'zuglichter:'+_n}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
+for _n,_l,_x in [('innenlicht_aus','weiss_aus',False),('innenlicht_an','weiss_an',True)]:
+    w(f'assets/zuglichter/models/block/{_n}.json',{'parent':'minecraft:block/block',
+      'textures':{'g':'zuglichter:block/gehaeuse','l':'zuglichter:block/'+_l,'particle':'zuglichter:block/gehaeuse'},
+      'elements':[box([1,0,5],[15,1,11],'g'),box([2,1,6],[14,2,10],'l',_x)]})
 ROTATION={'up':{},'down':{'x':180},'north':{'x':90},'south':{'x':90,'y':180},'east':{'x':90,'y':90},'west':{'x':90,'y':270}}
 def states(name,wechsel=False):
     v={}
@@ -89,7 +93,7 @@ for n,m in [('frontscheinwerfer','frontscheinwerfer_an'),('schlusslicht','schlus
     w(f'assets/zuglichter/models/item/{n}.json',{'parent':'zuglichter:block/'+m})
     w(f'data/zuglichter/loot_table/blocks/{n}.json',{'type':'minecraft:block','pools':[{'rolls':1,
       'entries':[{'type':'minecraft:item','name':'zuglichter:'+n}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
-w('data/minecraft/tags/block/mineable/pickaxe.json',{'values':['zuglichter:'+n for n in ['frontscheinwerfer','schlusslicht','wechsellicht','blinker','bremslicht']]})
+w('data/minecraft/tags/block/mineable/pickaxe.json',{'values':['zuglichter:'+n for n in ['frontscheinwerfer','schlusslicht','wechsellicht','blinker','bremslicht','innenlicht']]})
 def rezept(name,pattern,key,n):
     w(f'data/zuglichter/recipe/{name}.json',{'type':'minecraft:crafting_shaped','category':'redstone','pattern':pattern,
       'key':{k:{'item':v} for k,v in key.items()},'result':{'id':'zuglichter:'+name,'count':n}})
@@ -100,6 +104,8 @@ w('data/zuglichter/recipe/wechsellicht.json',{'type':'minecraft:crafting_shapele
 for _n,_z in [('blinker','minecraft:orange_dye'),('bremslicht','minecraft:redstone')]:
     w(f'data/zuglichter/recipe/{_n}.json',{'type':'minecraft:crafting_shapeless','category':'redstone',
       'ingredients':[{'item':'zuglichter:schlusslicht'},{'item':_z}],'result':{'id':'zuglichter:'+_n,'count':1}})
+w('data/zuglichter/recipe/innenlicht.json',{'type':'minecraft:crafting_shapeless','category':'redstone',
+  'ingredients':[{'item':'zuglichter:frontscheinwerfer'},{'item':'minecraft:glass_pane'}],'result':{'id':'zuglichter:innenlicht','count':1}})
 de={'itemGroup.zuglichter':'Zuglichter','block.zuglichter.frontscheinwerfer':'Frontscheinwerfer',
  'block.zuglichter.schlusslicht':'Schlusslicht','block.zuglichter.wechsellicht':'Wechsellicht (weiß/rot)',
  'block.zuglichter.lichtschein':'Lichtschein','key.categories.zuglichter':'Zuglichter',
@@ -109,5 +115,6 @@ de={'itemGroup.zuglichter':'Zuglichter','block.zuglichter.frontscheinwerfer':'Fr
  'meldung.zuglichter.keine_lampen':'Dieser Zug hat keine Lampen (mit Super Glue ankleben!).',
  'meldung.zuglichter.kein_scheinwerfer':'Für den Lichtgruß braucht der Zug einen Frontscheinwerfer oder ein Wechsellicht.'}
 de.update({'block.zuglichter.blinker': 'Blinker', 'block.zuglichter.bremslicht': 'Bremslicht', 'key.zuglichter.blinker_links': 'Blinker links', 'key.zuglichter.blinker_rechts': 'Blinker rechts', 'key.zuglichter.warnblinker': 'Warnblinker', 'key.zuglichter.klingel': 'Tramklingel', 'key.zuglichter.kamera': 'Free Cam an/aus', 'key.zuglichter.verfolgen': 'Free Cam: Zug verfolgen', 'key.zuglichter.weich': 'Free Cam: weiche Kamera', 'meldung.zuglichter.blinker_links': 'Blinker links', 'meldung.zuglichter.blinker_rechts': 'Blinker rechts', 'meldung.zuglichter.warnblinker': 'Warnblinker AN', 'meldung.zuglichter.blinker_aus': 'Blinker AUS', 'meldung.zuglichter.keine_blinker': 'Keine passenden Blinker an diesem Zug.', 'meldung.zuglichter.kamera_an': 'Free Cam AN (K = zurück, J = verfolgen, N = weich, Mausrad = Tempo, Sprint + Mausrad = Zoom)', 'meldung.zuglichter.kamera_aus': 'Free Cam AUS', 'meldung.zuglichter.kamera_verboten': 'Free Cam auf diesem Server nur in Kreativ, Zuschauer oder als Operator.', 'meldung.zuglichter.erst_kamera': 'Zuerst die Free Cam einschalten (K).', 'meldung.zuglichter.verfolgen_an': 'Kamera folgt dem Zug', 'meldung.zuglichter.verfolgen_aus': 'Verfolgen AUS', 'meldung.zuglichter.nichts_zu_verfolgen': 'Kein Zug in 64 Blöcken Nähe.', 'meldung.zuglichter.weich_an': 'Weiche Kamera AN', 'meldung.zuglichter.weich_aus': 'Weiche Kamera AUS'})
+de.update({'block.zuglichter.innenlicht': 'Innenbeleuchtung', 'key.zuglichter.horn_tief': 'Horn tief (halten)', 'key.zuglichter.horn_hoch': 'Horn hoch (halten)', 'key.zuglichter.innenlicht': 'Innenbeleuchtung an/aus', 'key.zuglichter.abfahrt': 'Abfahrtssignal', 'key.zuglichter.menue': 'Zug-Menü öffnen', 'meldung.zuglichter.kein_innenlicht': 'Dieser Zug hat keine Innenbeleuchtung.', 'meldung.zuglichter.innen_an': 'Innenlicht AN', 'meldung.zuglichter.innen_aus': 'Innenlicht AUS', 'menue.zuglichter.titel': 'ZUG-MENÜ', 'menue.zuglichter.horn_tief': 'Horn tief', 'menue.zuglichter.horn_hoch': 'Horn hoch', 'menue.zuglichter.abfahrt': 'Abfahrtssignal', 'menue.zuglichter.lautstaerke': 'Lautstärke', 'menue.zuglichter.auto': 'Signal beim Anfahren', 'menue.zuglichter.test': 'Anhören', 'menue.zuglichter.licht': 'Zuglicht', 'menue.zuglichter.innen': 'Innenlicht', 'menue.zuglichter.warn': 'Warnblinker', 'menue.zuglichter.gruss': 'Lichtgruß', 'menue.zuglichter.signal': 'Abfahrt!', 'menue.zuglichter.fertig': 'Fertig', 'horn.zuglichter.lok': 'Lok-Makrofon', 'horn.zuglichter.ezug': 'E-Triebzug', 'horn.zuglichter.diesel': 'Diesel-Dreiklang', 'horn.zuglichter.tram': 'Straßenbahn', 'abfahrt.zuglichter.tuerpiepen': 'Türpiepen', 'abfahrt.zuglichter.gong': 'Gong', 'abfahrt.zuglichter.pfiff': 'Schaffnerpfiff', 'abfahrt.zuglichter.doppelton': 'Doppelton', 'lautstaerke.zuglichter.leise': 'Leise', 'lautstaerke.zuglichter.normal': 'Normal', 'lautstaerke.zuglichter.laut': 'Laut', 'subtitles.zuglichter.horn': 'Zughorn', 'subtitles.zuglichter.abfahrt': 'Abfahrtssignal'})
 w('assets/zuglichter/lang/de_de.json',de)
 w('assets/zuglichter/lang/en_us.json',de)

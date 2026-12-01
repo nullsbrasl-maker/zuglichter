@@ -9,6 +9,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import de.pau.zuglichter.Aktion;
 import de.pau.zuglichter.LichtPaket;
+import de.pau.zuglichter.Pakete;
 import de.pau.zuglichter.Zuglichter;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -38,11 +39,27 @@ public class ZuglichterClient {
         zug("blinker_rechts", GLFW.GLFW_KEY_RIGHT, Aktion.BLINKER_RECHTS);
         zug("warnblinker", GLFW.GLFW_KEY_DOWN, Aktion.WARNBLINKER);
         zug("klingel", GLFW.GLFW_KEY_G, Aktion.KLINGEL);
+        zug("innenlicht", GLFW.GLFW_KEY_I, Aktion.INNENLICHT);
+        zug("abfahrt", GLFW.GLFW_KEY_R, Aktion.ABFAHRT);
+        zug("menue", GLFW.GLFW_KEY_U, Aktion.MENUE);
     }
 
     private static final KeyMapping KAMERA = taste("kamera", GLFW.GLFW_KEY_K);
     private static final KeyMapping VERFOLGEN = taste("verfolgen", GLFW.GLFW_KEY_J);
     private static final KeyMapping WEICH = taste("weich", GLFW.GLFW_KEY_N);
+
+    private static final KeyMapping HORN_TIEF = taste("horn_tief", GLFW.GLFW_KEY_V);
+    private static final KeyMapping HORN_HOCH = taste("horn_hoch", GLFW.GLFW_KEY_B);
+    private static boolean tiefGedrueckt;
+    private static boolean hochGedrueckt;
+
+    /** Meldet dem Server nur den Wechsel zwischen gedrueckt und losgelassen. */
+    private static boolean horn(KeyMapping taste, boolean vorher, boolean hoch) {
+        boolean jetzt = taste.isDown();
+        if (jetzt != vorher)
+            PacketDistributor.sendToServer(new Pakete.HornTaste(hoch, jetzt));
+        return jetzt;
+    }
 
     private static KeyMapping taste(String name, int code) {
         KeyMapping mapping = new KeyMapping("key.zuglichter." + name,
@@ -62,8 +79,12 @@ public class ZuglichterClient {
     }
 
     private static void tasten() {
-        if (Minecraft.getInstance().player == null)
+        if (Minecraft.getInstance().player == null) {
+            tiefGedrueckt = hochGedrueckt = false;
             return;
+        }
+        tiefGedrueckt = horn(HORN_TIEF, tiefGedrueckt, false);
+        hochGedrueckt = horn(HORN_HOCH, hochGedrueckt, true);
         for (ZugTaste eintrag : ZUGTASTEN)
             while (eintrag.taste().consumeClick())
                 PacketDistributor.sendToServer(new LichtPaket(eintrag.aktion().ordinal()));

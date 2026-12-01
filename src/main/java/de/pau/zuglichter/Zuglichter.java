@@ -39,6 +39,9 @@ public class Zuglichter {
     public static final DeferredBlock<LampenBlock> BREMSLICHT =
         BLOCKS.register("bremslicht", () -> new LampenBlock(LampenArt.BREMS, lampe(LampenArt.BREMS)));
 
+    public static final DeferredBlock<LampenBlock> INNENLICHT =
+        BLOCKS.register("innenlicht", () -> new LampenBlock(LampenArt.INNEN, lampe(LampenArt.INNEN)));
+
     /** Unsichtbarer Hilfsblock, der die Umgebung vor einem Zug beleuchtet. */
     public static final DeferredBlock<LichtscheinBlock> LICHTSCHEIN =
         BLOCKS.register("lichtschein", () -> new LichtscheinBlock(BlockBehaviour.Properties.of()
@@ -55,6 +58,7 @@ public class Zuglichter {
                 ausgabe.accept(WECHSELLICHT.get());
                 ausgabe.accept(BLINKER.get());
                 ausgabe.accept(BREMSLICHT.get());
+                ausgabe.accept(INNENLICHT.get());
             })
             .build());
 
@@ -64,6 +68,7 @@ public class Zuglichter {
         ITEMS.registerSimpleBlockItem(WECHSELLICHT);
         ITEMS.registerSimpleBlockItem(BLINKER);
         ITEMS.registerSimpleBlockItem(BREMSLICHT);
+        ITEMS.registerSimpleBlockItem(INNENLICHT);
     }
 
     private static BlockBehaviour.Properties lampe(LampenArt art) {
@@ -78,7 +83,8 @@ public class Zuglichter {
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         TABS.register(modBus);
-        modBus.addListener(RegisterPayloadHandlersEvent.class, LichtPaket::registrieren);
+        ZugSounds.SOUNDS.register(modBus);
+        modBus.addListener(RegisterPayloadHandlersEvent.class, Pakete::registrieren);
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> ZugLichtSteuerung.tick(e.getServer()));
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, e -> ZugLichtSteuerung.beenden());
     }
