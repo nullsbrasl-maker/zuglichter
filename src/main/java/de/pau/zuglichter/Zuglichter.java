@@ -34,6 +34,11 @@ public class Zuglichter {
     public static final DeferredBlock<WechsellichtBlock> WECHSELLICHT =
         BLOCKS.register("wechsellicht", () -> new WechsellichtBlock(lampe(LampenArt.WECHSEL)));
 
+    public static final DeferredBlock<LampenBlock> BLINKER =
+        BLOCKS.register("blinker", () -> new LampenBlock(LampenArt.BLINKER, lampe(LampenArt.BLINKER)));
+    public static final DeferredBlock<LampenBlock> BREMSLICHT =
+        BLOCKS.register("bremslicht", () -> new LampenBlock(LampenArt.BREMS, lampe(LampenArt.BREMS)));
+
     /** Unsichtbarer Hilfsblock, der die Umgebung vor einem Zug beleuchtet. */
     public static final DeferredBlock<LichtscheinBlock> LICHTSCHEIN =
         BLOCKS.register("lichtschein", () -> new LichtscheinBlock(BlockBehaviour.Properties.of()
@@ -48,6 +53,8 @@ public class Zuglichter {
                 ausgabe.accept(FRONTSCHEINWERFER.get());
                 ausgabe.accept(SCHLUSSLICHT.get());
                 ausgabe.accept(WECHSELLICHT.get());
+                ausgabe.accept(BLINKER.get());
+                ausgabe.accept(BREMSLICHT.get());
             })
             .build());
 
@@ -55,6 +62,8 @@ public class Zuglichter {
         ITEMS.registerSimpleBlockItem(FRONTSCHEINWERFER);
         ITEMS.registerSimpleBlockItem(SCHLUSSLICHT);
         ITEMS.registerSimpleBlockItem(WECHSELLICHT);
+        ITEMS.registerSimpleBlockItem(BLINKER);
+        ITEMS.registerSimpleBlockItem(BREMSLICHT);
     }
 
     private static BlockBehaviour.Properties lampe(LampenArt art) {

@@ -9,12 +9,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /** Tastendruck vom Client an den Server. */
-public record LichtPaket(boolean gruss) implements CustomPacketPayload {
+public record LichtPaket(int aktion) implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<LichtPaket> TYPE =
         new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(Zuglichter.MODID, "taste"));
 
     public static final StreamCodec<ByteBuf, LichtPaket> CODEC =
-        StreamCodec.composite(ByteBufCodecs.BOOL, LichtPaket::gruss, LichtPaket::new);
+        StreamCodec.composite(ByteBufCodecs.VAR_INT, LichtPaket::aktion, LichtPaket::new);
 
     @Override
     public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
@@ -22,9 +22,10 @@ public record LichtPaket(boolean gruss) implements CustomPacketPayload {
     }
 
     public static void registrieren(RegisterPayloadHandlersEvent event) {
-        event.registrar("1").playToServer(TYPE, CODEC, (paket, kontext) -> {
-            if (kontext.player() instanceof ServerPlayer spieler)
-                ZugLichtSteuerung.taste(spieler, paket.gruss());
+        event.registrar("2").playToServer(TYPE, CODEC, (paket, kontext) -> {
+            if (kontext.player() instanceof ServerPlayer spieler
+                && paket.aktion() >= 0 && paket.aktion() < Aktion.values().length)
+                ZugLichtSteuerung.taste(spieler, Aktion.values()[paket.aktion()]);
         });
     }
 }

@@ -2,6 +2,8 @@
   "values": [
     "zuglichter:frontscheinwerfer",
     "zuglichter:schlusslicht",
-    "zuglichter:wechsellicht"
+    "zuglichter:wechsellicht",
+    "zuglichter:blinker",
+    "zuglichter:bremslicht"
   ]
 }

@@ -4,7 +4,7 @@
 1. **Java 21 (JDK)** installieren: https://adoptium.net (Temurin 21, bei der Installation "JAVA_HOME setzen" aktivieren)
 2. ZIP **vollständig entpacken**
 3. `BAUEN.bat` doppelklicken. Beim ersten Mal wird viel heruntergeladen, das kann mehrere Minuten dauern.
-4. `build/libs/zuglichter-1.0.0.jar` zusammen mit **Create** in den `mods`-Ordner legen.
+4. `build/libs/zuglichter-1.1.0.jar` zusammen mit **Create** in den `mods`-Ordner legen.
 
 Linux/macOS: `chmod +x gradlew && ./gradlew build`
 
@@ -36,6 +36,34 @@ L ginge auch, ist aber in Minecraft schon mit den Fortschritten belegt.
 Die Tasten wirken auf den Zug, in dem du sitzt. Sitzt du nicht, dann auf den Zug direkt neben dir,
 sonst auf den Zug, den du anschaust (bis 48 Blöcke).
 Eine noch nicht montierte Lampe schaltest du per Rechtsklick mit leerer Hand.
+
+## Neu in 1.1.0
+| Block | Funktion | Rezept (formlos) |
+|---|---|---|
+| Blinker | orange, blinkt; seitlich links und rechts der Wagenmitte anbringen | Schlusslicht + oranger Farbstoff |
+| Bremslicht | leuchtet automatisch, wenn der Zug bremst | Schlusslicht + Redstone |
+
+| Taste | Wirkung |
+|---|---|
+| Pfeil links / rechts | Blinker (nochmal drücken = aus) |
+| Pfeil unten | Warnblinker |
+| G | Tramklingel |
+| K | Free Cam an/aus |
+| J | Free Cam: nächsten Zug verfolgen |
+| N | Free Cam: weiche Kamera |
+| WASD, Leertaste, Schleichen | Free Cam bewegen |
+| Mausrad / Sprint + Mausrad | Tempo / Zoom |
+
+Blinker links/rechts gilt in Fahrtrichtung. Steht der Zug, gilt deine Blickrichtung entlang des Zuges.
+Free Cam: Die Oberfläche wird ausgeblendet (F1 blendet sie wieder ein). Am besten vorher hinsetzen oder neben
+die Gleise stellen. Sie reicht nur so weit wie die geladenen Chunks um deine Figur. Bei Schaden endet sie.
+Auf fremden Servern nur in Kreativ, Zuschauer oder als Operator.
+Beim Aktualisieren die alte Jar löschen; auf Servern brauchen Server und Spieler dieselbe Version.
+
+## Test-Checkliste (1.1.0)
+- Blinker links/rechts auf der richtigen Seite, auch rückwärts
+- Bremslicht geht beim Anhalten an und wieder aus
+- Free Cam: Figur bleibt stehen, K stellt alles wieder her
 
 ## Test-Checkliste
 1. Spiel startet mit Create + Zuglichter

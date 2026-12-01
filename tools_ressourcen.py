@@ -1,0 +1,113 @@
+import json, os, random
+from PIL import Image
+R='/home/claude/zuglichter-repo/src/main/resources'
+def w(path, obj):
+    p=f'{R}/{path}'; os.makedirs(os.path.dirname(p),exist_ok=True)
+    json.dump(obj,open(p,'w',encoding='utf-8'),indent=2,ensure_ascii=False)
+def tex(name, base, rand=None, mitte=None):
+    os.makedirs(f'{R}/assets/zuglichter/textures/block',exist_ok=True)
+    random.seed(name)
+    im=Image.new('RGBA',(16,16))
+    for x in range(16):
+        for y in range(16):
+            d=((x-7.5)**2+(y-7.5)**2)**.5
+            c=base
+            if mitte: 
+                t=max(0,1-d/5); c=tuple(int(a+(b-a)*t) for a,b in zip(base,mitte))
+            if rand:
+                n=random.randint(-rand,rand); c=tuple(max(0,min(255,v+n)) for v in c)
+            im.putpixel((x,y),c+(255,))
+    im.save(f'{R}/assets/zuglichter/textures/block/{name}.png')
+tex('gehaeuse',(52,55,62),rand=7)
+tex('weiss_aus',(120,124,128),mitte=(165,170,176))
+tex('weiss_an',(255,226,150),mitte=(255,250,222))
+tex('weiss_fern',(222,243,255),mitte=(255,255,255))
+tex('rot_aus',(78,22,22),mitte=(112,34,34))
+tex('rot_an',(214,16,10),mitte=(255,96,70))
+tex('orange_aus',(110,66,14),mitte=(150,94,24))
+tex('orange_an',(255,150,0),mitte=(255,214,80))
+# Blinken als Texturanimation: hell und dunkel im Wechsel, ohne den Zug neu aufzubauen
+_p=R+'/assets/zuglichter/textures/block/'
+_a=Image.new('RGBA',(16,32))
+_a.paste(Image.open(_p+'orange_an.png'),(0,0)); _a.paste(Image.open(_p+'orange_aus.png'),(0,16))
+_a.save(_p+'orange_an.png')
+w('assets/zuglichter/textures/block/orange_an.png.mcmeta',{'animation':{'frametime':8}})
+SEITEN=['up','down','north','south','east','west']
+def box(a,b,t,leuchtet=False):
+    faces={}
+    for s in SEITEN:
+        f={'texture':'#'+t}
+        if leuchtet: f['neoforge_data']={'block_light':15,'sky_light':15}
+        faces[s]=f
+    e={'from':a,'to':b,'faces':faces}
+    if leuchtet: e['shade']=False
+    return e
+def modell(name,linse,leuchtet,fern=False):
+    el=[box([4,0,4],[12,2,12],'g')]
+    if fern:
+        el.append(box([4.5,2,4.5],[11.5,3.2,11.5],'l',True))
+        # Strahlenkranz, damit der Lichtgruss auch am Tag auffaellt
+        el.append(box([1,2.1,7.6],[15,2.3,8.4],'l',True))
+        el.append(box([7.6,2.15,1],[8.4,2.35,15],'l',True))
+    else:
+        el.append(box([5,2,5],[11,3,11],'l',leuchtet))
+    w(f'assets/zuglichter/models/block/{name}.json',{'parent':'minecraft:block/block',
+      'textures':{'g':'zuglichter:block/gehaeuse','l':'zuglichter:block/'+linse,'particle':'zuglichter:block/gehaeuse'},
+      'elements':el,
+      'display':{'gui':{'rotation':[60,45,0],'translation':[0,2,0],'scale':[1,1,1]}}})
+modell('frontscheinwerfer_aus','weiss_aus',False)
+modell('frontscheinwerfer_an','weiss_an',True)
+modell('frontscheinwerfer_fern','weiss_fern',True,True)
+modell('schlusslicht_aus','rot_aus',False)
+modell('schlusslicht_an','rot_an',True)
+modell('blinker_aus','orange_aus',False)
+modell('blinker_an','orange_an',True)
+for _n,_l,_x in [('bremslicht_aus','rot_aus',False),('bremslicht_an','rot_an',True)]:
+    w(f'assets/zuglichter/models/block/{_n}.json',{'parent':'minecraft:block/block',
+      'textures':{'g':'zuglichter:block/gehaeuse','l':'zuglichter:block/'+_l,'particle':'zuglichter:block/gehaeuse'},
+      'elements':[box([2,0,5],[14,2,11],'g'),box([3,2,6],[13,3,10],'l',_x)]})
+for _n in ['blinker','bremslicht']:
+    w(f'assets/zuglichter/blockstates/{_n}.json',{'variants':{f'facing={f},modus={m}':
+      {'model':f'zuglichter:block/{_n}_'+('aus' if m=='aus' else 'an'),**r} for f,r in {'up':{},'down':{'x':180},'north':{'x':90},'south':{'x':90,'y':180},'east':{'x':90,'y':90},'west':{'x':90,'y':270}}.items() for m in ['aus','an','fern']}})
+    w(f'assets/zuglichter/models/item/{_n}.json',{'parent':f'zuglichter:block/{_n}_aus'})
+    w(f'data/zuglichter/loot_table/blocks/{_n}.json',{'type':'minecraft:block','pools':[{'rolls':1,
+      'entries':[{'type':'minecraft:item','name':'zuglichter:'+_n}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
+ROTATION={'up':{},'down':{'x':180},'north':{'x':90},'south':{'x':90,'y':180},'east':{'x':90,'y':90},'west':{'x':90,'y':270}}
+def states(name,wechsel=False):
+    v={}
+    for f,r in ROTATION.items():
+        for m in ['aus','an','fern']:
+            for rot in ([False,True] if wechsel else [None]):
+                if name=='schlusslicht' or rot: mod='schlusslicht_'+('aus' if m=='aus' else 'an')
+                else: mod='frontscheinwerfer_'+m
+                key=f'facing={f},modus={m}'+('' if rot is None else f',rot={str(rot).lower()}')
+                v[key]={'model':'zuglichter:block/'+mod,**r}
+    w(f'assets/zuglichter/blockstates/{name}.json',{'variants':v})
+states('frontscheinwerfer'); states('schlusslicht'); states('wechsellicht',True)
+w('assets/zuglichter/blockstates/lichtschein.json',{'variants':{'':{'model':'minecraft:block/air'}}})
+for n,m in [('frontscheinwerfer','frontscheinwerfer_an'),('schlusslicht','schlusslicht_an'),('wechsellicht','frontscheinwerfer_aus')]:
+    w(f'assets/zuglichter/models/item/{n}.json',{'parent':'zuglichter:block/'+m})
+    w(f'data/zuglichter/loot_table/blocks/{n}.json',{'type':'minecraft:block','pools':[{'rolls':1,
+      'entries':[{'type':'minecraft:item','name':'zuglichter:'+n}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
+w('data/minecraft/tags/block/mineable/pickaxe.json',{'values':['zuglichter:'+n for n in ['frontscheinwerfer','schlusslicht','wechsellicht','blinker','bremslicht']]})
+def rezept(name,pattern,key,n):
+    w(f'data/zuglichter/recipe/{name}.json',{'type':'minecraft:crafting_shaped','category':'redstone','pattern':pattern,
+      'key':{k:{'item':v} for k,v in key.items()},'result':{'id':'zuglichter:'+name,'count':n}})
+rezept('frontscheinwerfer',[' I ','ITG',' I '],{'I':'minecraft:iron_nugget','T':'minecraft:torch','G':'minecraft:glass_pane'},2)
+rezept('schlusslicht',[' I ','ITG',' I '],{'I':'minecraft:iron_nugget','T':'minecraft:redstone_torch','G':'minecraft:glass_pane'},2)
+w('data/zuglichter/recipe/wechsellicht.json',{'type':'minecraft:crafting_shapeless','category':'redstone',
+  'ingredients':[{'item':'zuglichter:frontscheinwerfer'},{'item':'zuglichter:schlusslicht'}],'result':{'id':'zuglichter:wechsellicht','count':1}})
+for _n,_z in [('blinker','minecraft:orange_dye'),('bremslicht','minecraft:redstone')]:
+    w(f'data/zuglichter/recipe/{_n}.json',{'type':'minecraft:crafting_shapeless','category':'redstone',
+      'ingredients':[{'item':'zuglichter:schlusslicht'},{'item':_z}],'result':{'id':'zuglichter:'+_n,'count':1}})
+de={'itemGroup.zuglichter':'Zuglichter','block.zuglichter.frontscheinwerfer':'Frontscheinwerfer',
+ 'block.zuglichter.schlusslicht':'Schlusslicht','block.zuglichter.wechsellicht':'Wechsellicht (weiß/rot)',
+ 'block.zuglichter.lichtschein':'Lichtschein','key.categories.zuglichter':'Zuglichter',
+ 'key.zuglichter.schalten':'Zuglicht an/aus','key.zuglichter.gruss':'Lichtgruß',
+ 'meldung.zuglichter.an':'Zuglicht AN','meldung.zuglichter.aus':'Zuglicht AUS','meldung.zuglichter.gruss':'Lichtgruß!',
+ 'meldung.zuglichter.kein_zug':'Kein Zug mit Lampen gefunden. Setz dich rein, stell dich dran oder schau ihn an.',
+ 'meldung.zuglichter.keine_lampen':'Dieser Zug hat keine Lampen (mit Super Glue ankleben!).',
+ 'meldung.zuglichter.kein_scheinwerfer':'Für den Lichtgruß braucht der Zug einen Frontscheinwerfer oder ein Wechsellicht.'}
+de.update({'block.zuglichter.blinker': 'Blinker', 'block.zuglichter.bremslicht': 'Bremslicht', 'key.zuglichter.blinker_links': 'Blinker links', 'key.zuglichter.blinker_rechts': 'Blinker rechts', 'key.zuglichter.warnblinker': 'Warnblinker', 'key.zuglichter.klingel': 'Tramklingel', 'key.zuglichter.kamera': 'Free Cam an/aus', 'key.zuglichter.verfolgen': 'Free Cam: Zug verfolgen', 'key.zuglichter.weich': 'Free Cam: weiche Kamera', 'meldung.zuglichter.blinker_links': 'Blinker links', 'meldung.zuglichter.blinker_rechts': 'Blinker rechts', 'meldung.zuglichter.warnblinker': 'Warnblinker AN', 'meldung.zuglichter.blinker_aus': 'Blinker AUS', 'meldung.zuglichter.keine_blinker': 'Keine passenden Blinker an diesem Zug.', 'meldung.zuglichter.kamera_an': 'Free Cam AN (K = zurück, J = verfolgen, N = weich, Mausrad = Tempo, Sprint + Mausrad = Zoom)', 'meldung.zuglichter.kamera_aus': 'Free Cam AUS', 'meldung.zuglichter.kamera_verboten': 'Free Cam auf diesem Server nur in Kreativ, Zuschauer oder als Operator.', 'meldung.zuglichter.erst_kamera': 'Zuerst die Free Cam einschalten (K).', 'meldung.zuglichter.verfolgen_an': 'Kamera folgt dem Zug', 'meldung.zuglichter.verfolgen_aus': 'Verfolgen AUS', 'meldung.zuglichter.nichts_zu_verfolgen': 'Kein Zug in 64 Blöcken Nähe.', 'meldung.zuglichter.weich_an': 'Weiche Kamera AN', 'meldung.zuglichter.weich_aus': 'Weiche Kamera AUS'})
+w('assets/zuglichter/lang/de_de.json',de)
+w('assets/zuglichter/lang/en_us.json',de)

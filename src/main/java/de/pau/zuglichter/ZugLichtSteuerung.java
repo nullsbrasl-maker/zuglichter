@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -12,6 +13,7 @@ import com.simibubi.create.Create;
 import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.Contraption;
 import com.simibubi.create.content.trains.entity.Carriage;
+import com.simibubi.create.content.trains.entity.CarriageContraption;
 import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
 import com.simibubi.create.content.trains.entity.Train;
 
@@ -41,6 +43,13 @@ public final class ZugLichtSteuerung {
     private static final Map<UUID, Long> SPERRE = new HashMap<>();
     private static long ticks;
 
+    /** Fahrtrichtung der Waggons, nur solange sie fahren. */
+    private static final Map<AbstractContraptionEntity, Vec3> FAHRTRICHTUNG = new WeakHashMap<>();
+    private static final Map<UUID, Double> LETZTES_TEMPO = new HashMap<>();
+    private static final Map<UUID, Long> BREMST_BIS = new HashMap<>();
+    /** Zweiter Schlag der Klingel: Zug und Zeitpunkt. */
+    private static final Map<AbstractContraptionEntity, Long> NACHKLANG = new HashMap<>();
+
     private record Lampenliste(Contraption contraption, List<BlockPos> positionen) {}
 
     private static final class Gruss {
@@ -59,7 +68,7 @@ public final class ZugLichtSteuerung {
 
     // ---------------------------------------------------------------- Tasten
 
-    public static void taste(ServerPlayer spieler, boolean gruss) {
+    public static void taste(ServerPlayer spieler, Aktion aktion) {
         if (spieler.isSpectator())
             return;
         long jetzt = ticks;
@@ -74,7 +83,18 @@ public final class ZugLichtSteuerung {
             return;
         }
 
+        if (aktion == Aktion.KLINGEL) {
+            klingeln(ziel);
+            NACHKLANG.put(ziel, ticks + 5);
+            return;
+        }
+
         List<AbstractContraptionEntity> waggons = alleWaggons(ziel);
+        if (aktion == Aktion.BLINKER_LINKS || aktion == Aktion.BLINKER_RECHTS || aktion == Aktion.WARNBLINKER) {
+            blinken(spieler, ziel, waggons, aktion);
+            return;
+        }
+        boolean gruss = aktion == Aktion.GRUSS;
         UUID schluessel = schluessel(ziel);
 
         boolean hatLampen = false;
@@ -85,8 +105,10 @@ public final class ZugLichtSteuerung {
                 BlockState state = zustand(waggon, pos);
                 if (state == null)
                     continue;
-                hatLampen = true;
                 LampenArt art = ((LampenBlock) state.getBlock()).art();
+                if (!art.istZuglicht())
+                    continue;
+                hatLampen = true;
                 if (art != LampenArt.SCHLUSS)
                     hatFront = true;
                 if (state.getValue(LampenBlock.MODUS) == LichtModus.AUS)
@@ -114,7 +136,8 @@ public final class ZugLichtSteuerung {
             LichtModus modus = alleAn ? LichtModus.AUS : LichtModus.AN;
             for (AbstractContraptionEntity waggon : waggons)
                 for (BlockPos pos : lampen(waggon))
-                    setzeModus(waggon, pos, modus);
+                    if (istZuglicht(zustand(waggon, pos)))
+                        setzeModus(waggon, pos, modus);
             melden(spieler, alleAn ? "meldung.zuglichter.aus" : "meldung.zuglichter.an");
         }
         spieler.serverLevel().playSound(null, spieler.blockPosition(), SoundEvents.LEVER_CLICK,
@@ -140,7 +163,7 @@ public final class ZugLichtSteuerung {
         double besteNaehe = Double.MAX_VALUE;
         for (AbstractContraptionEntity kandidat : level.getEntitiesOfClass(AbstractContraptionEntity.class,
             spieler.getBoundingBox().inflate(2.5))) {
-            if (lampen(kandidat).isEmpty())
+            if (!waehlbar(kandidat))
                 continue;
             double abstand = kandidat.getBoundingBox().getCenter().distanceToSqr(spieler.position());
             if (abstand < besteNaehe) {
@@ -155,7 +178,7 @@ public final class ZugLichtSteuerung {
         double besteSicht = Double.MAX_VALUE;
         for (AbstractContraptionEntity kandidat : level.getEntitiesOfClass(AbstractContraptionEntity.class,
             new AABB(auge, ende).inflate(2))) {
-            if (lampen(kandidat).isEmpty())
+            if (!waehlbar(kandidat))
                 continue;
             var treffer = kandidat.getBoundingBox().clip(auge, ende);
             if (treffer.isEmpty())
@@ -167,6 +190,10 @@ public final class ZugLichtSteuerung {
             }
         }
         return gesehen;
+    }
+
+    private static boolean waehlbar(AbstractContraptionEntity entity) {
+        return entity instanceof CarriageContraptionEntity || !lampen(entity).isEmpty();
     }
 
     private static Train zugVon(AbstractContraptionEntity entity) {
@@ -192,6 +219,94 @@ public final class ZugLichtSteuerung {
         return ergebnis;
     }
 
+    // ---------------------------------------------------------------- Strassenbahn
+
+    private static void klingeln(AbstractContraptionEntity entity) {
+        entity.level().playSound(null, entity.getX(), entity.getY() + 1, entity.getZ(),
+            SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.BLOCKS, 2.0f, 1.2f);
+    }
+
+    /**
+     * Links und rechts gelten in Fahrtrichtung. Steht der Zug, gilt die Richtung,
+     * in die der Spieler entlang des Zuges schaut. So passt es auch bei Zweirichtungsbahnen.
+     */
+    private static Vec3 vorwaerts(ServerPlayer spieler, AbstractContraptionEntity ziel) {
+        Vec3 fahrt = FAHRTRICHTUNG.get(ziel);
+        if (fahrt != null)
+            return fahrt;
+        Vec3 blick = spieler.getLookAngle();
+        Vec3 achse = achse(ziel);
+        if (achse == null)
+            return blick;
+        return achse.dot(blick) < 0 ? achse.scale(-1) : achse;
+    }
+
+    /** Laengsachse eines Waggons in Weltkoordinaten. */
+    private static Vec3 achse(AbstractContraptionEntity entity) {
+        if (!(entity.getContraption() instanceof CarriageContraption waggon))
+            return null;
+        var richtung = waggon.getAssemblyDirection();
+        return entity.applyRotation(
+            new Vec3(richtung.getStepX(), richtung.getStepY(), richtung.getStepZ()), 1f);
+    }
+
+    private static void blinken(ServerPlayer spieler, AbstractContraptionEntity ziel,
+                                List<AbstractContraptionEntity> waggons, Aktion aktion) {
+        Vec3 bezug = vorwaerts(spieler, ziel);
+        record Blinker(AbstractContraptionEntity waggon, BlockPos pos, boolean gewuenscht, boolean an) {}
+        List<Blinker> alle = new ArrayList<>();
+
+        for (AbstractContraptionEntity waggon : waggons) {
+            Vec3 vorn = achse(waggon);
+            if (vorn == null)
+                vorn = bezug;
+            else if (vorn.dot(bezug) < 0)
+                vorn = vorn.scale(-1);
+            Vec3 rechts = new Vec3(-vorn.z, 0, vorn.x).normalize();
+            Vec3 mitte = waggon.toGlobalVector(Vec3.atCenterOf(BlockPos.ZERO), 1f);
+            for (BlockPos pos : lampen(waggon)) {
+                BlockState state = zustand(waggon, pos);
+                if (state == null || ((LampenBlock) state.getBlock()).art() != LampenArt.BLINKER)
+                    continue;
+                double seite = waggon.toGlobalVector(Vec3.atCenterOf(pos), 1f).subtract(mitte).dot(rechts);
+                boolean gewuenscht = aktion == Aktion.WARNBLINKER
+                    || (aktion == Aktion.BLINKER_RECHTS ? seite > 0.25 : seite < -0.25);
+                alle.add(new Blinker(waggon, pos, gewuenscht, state.getValue(LampenBlock.MODUS) != LichtModus.AUS));
+            }
+        }
+        if (alle.stream().noneMatch(Blinker::gewuenscht)) {
+            melden(spieler, "meldung.zuglichter.keine_blinker");
+            return;
+        }
+        // Zweiter Druck auf dieselbe Taste schaltet wieder aus.
+        boolean laeuftSchon = alle.stream().allMatch(b -> b.gewuenscht() == b.an());
+        for (Blinker blinker : alle)
+            setzeModus(blinker.waggon(), blinker.pos(),
+                !laeuftSchon && blinker.gewuenscht() ? LichtModus.AN : LichtModus.AUS);
+        melden(spieler, laeuftSchon ? "meldung.zuglichter.blinker_aus"
+            : "meldung.zuglichter." + aktion.name().toLowerCase(Locale.ROOT));
+        spieler.serverLevel().playSound(null, spieler.blockPosition(), SoundEvents.LEVER_CLICK,
+            SoundSource.PLAYERS, 0.5f, 1.6f);
+    }
+
+    /** Bremslichter gehen an, solange der Zug langsamer wird, und leuchten kurz nach. */
+    private static void bremslichter(Train zug) {
+        double tempo = Math.abs(zug.speed);
+        Double vorher = LETZTES_TEMPO.put(zug.id, tempo);
+        if (vorher != null && vorher - tempo > 0.001)
+            BREMST_BIS.put(zug.id, ticks + 16);
+        LichtModus soll = BREMST_BIS.getOrDefault(zug.id, 0L) > ticks ? LichtModus.AN : LichtModus.AUS;
+        for (Carriage waggon : zug.carriages) {
+            waggon.forEachPresentEntity(entity -> {
+                for (BlockPos pos : lampen(entity)) {
+                    BlockState state = zustand(entity, pos);
+                    if (state != null && ((LampenBlock) state.getBlock()).art() == LampenArt.BREMS)
+                        setzeModus(entity, pos, soll);
+                }
+            });
+        }
+    }
+
     // ---------------------------------------------------------------- Lampen
 
     private static List<BlockPos> lampen(AbstractContraptionEntity entity) {
@@ -209,6 +324,10 @@ public final class ZugLichtSteuerung {
             LAMPEN.put(entity, liste);
         }
         return liste.positionen();
+    }
+
+    private static boolean istZuglicht(BlockState state) {
+        return state != null && ((LampenBlock) state.getBlock()).art().istZuglicht();
     }
 
     private static BlockState zustand(AbstractContraptionEntity entity, BlockPos pos) {
@@ -240,7 +359,7 @@ public final class ZugLichtSteuerung {
                 continue;
             for (BlockPos pos : lampen(waggon)) {
                 BlockState state = zustand(waggon, pos);
-                if (state == null || ((LampenBlock) state.getBlock()).art() == LampenArt.SCHLUSS)
+                if (!istZuglicht(state) || ((LampenBlock) state.getBlock()).art() == LampenArt.SCHLUSS)
                     continue;
                 // Rote Wechsellichter blinken nicht mit.
                 if (hell && state.getBlock() instanceof WechsellichtBlock && state.getValue(WechsellichtBlock.ROT))
@@ -266,9 +385,19 @@ public final class ZugLichtSteuerung {
                 it.remove();
         }
 
+        for (var it = NACHKLANG.entrySet().iterator(); it.hasNext(); ) {
+            var eintrag = it.next();
+            if (ticks < eintrag.getValue())
+                continue;
+            if (eintrag.getKey().isAlive())
+                klingeln(eintrag.getKey());
+            it.remove();
+        }
+
         if (ticks % 2 != 0)
             return;
         for (Train zug : Create.RAILWAYS.trains.values()) {
+            bremslichter(zug);
             for (Carriage waggon : zug.carriages) {
                 waggon.forEachPresentEntity(entity -> {
                     if (entity.level() instanceof ServerLevel level && entity.isAlive())
@@ -288,6 +417,10 @@ public final class ZugLichtSteuerung {
         Vec3 bewegung = vorher == null ? Vec3.ZERO : jetzt.subtract(vorher);
         // Spruenge (Portale, Neuladen) nicht als Fahrt werten.
         boolean faehrt = bewegung.lengthSqr() > 0.0025 && bewegung.lengthSqr() < 64;
+        if (faehrt)
+            FAHRTRICHTUNG.put(entity, bewegung.normalize());
+        else
+            FAHRTRICHTUNG.remove(entity);
 
         for (BlockPos pos : positionen) {
             BlockState state = zustand(entity, pos);
@@ -309,7 +442,7 @@ public final class ZugLichtSteuerung {
             LichtModus modus = state.getValue(LampenBlock.MODUS);
             LampenArt art = ((LampenBlock) state.getBlock()).art();
             boolean rot = state.getBlock() instanceof WechsellichtBlock && state.getValue(WechsellichtBlock.ROT);
-            if (modus == LichtModus.AUS || art == LampenArt.SCHLUSS || rot)
+            if (modus == LichtModus.AUS || (art != LampenArt.FRONT && art != LampenArt.WECHSEL) || rot)
                 continue;
 
             Vec3 lampe = entity.toGlobalVector(Vec3.atCenterOf(pos), 1f);
@@ -327,6 +460,10 @@ public final class ZugLichtSteuerung {
         LETZTE_POSITION.clear();
         LAMPEN.clear();
         SPERRE.clear();
+        FAHRTRICHTUNG.clear();
+        LETZTES_TEMPO.clear();
+        BREMST_BIS.clear();
+        NACHKLANG.clear();
         LichtscheinBlock.vergessen();
     }
 }
