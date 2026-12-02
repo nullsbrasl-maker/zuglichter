@@ -4,7 +4,7 @@
 1. **Java 21 (JDK)** installieren: https://adoptium.net (Temurin 21, bei der Installation "JAVA_HOME setzen" aktivieren)
 2. ZIP **vollständig entpacken**
 3. `BAUEN.bat` doppelklicken. Beim ersten Mal wird viel heruntergeladen, das kann mehrere Minuten dauern.
-4. `build/libs/zuglichter-1.5.6.jar` zusammen mit **Create** in den `mods`-Ordner legen.
+4. `build/libs/zuglichter-1.5.7.jar` zusammen mit **Create** in den `mods`-Ordner legen.
 
 Linux/macOS: `chmod +x gradlew && ./gradlew build`
 
@@ -77,6 +77,19 @@ Auswahl beginnt wieder beim Standard.
 
 Neuer Block: Innenbeleuchtung (Frontscheinwerfer + Glasscheibe, formlos). Am besten an die Wagendecke.
 Alle Sounds sind selbst erzeugt (tools_sounds.py).
+
+## Neu in 1.5.7: Lichtsätze ICE 4 und BR 146
+Gleiche Funktion wie die Standard-Lampen (Licht-Taste, Lichtgruß, Wechsellicht, Innenlicht), nur anderes Aussehen.
+| Block | Aussehen | Rezept (formlos) |
+|---|---|---|
+| ICE 4 Frontlicht | zwei schmale LED-Leisten | Frontscheinwerfer + Eisenbarren |
+| ICE 4 Schlusslicht | rote LED-Leisten | Schlusslicht + Eisenbarren |
+| ICE 4 Wechsellicht | vorn weiß, hinten rot (Triebkopf an beiden Enden) | ICE-4-Front + ICE-4-Schluss |
+| ICE 4 Innenleiste | lange LED-Leiste für den Fahrgastraum | Innenbeleuchtung + Eisenbarren |
+| BR 146 Frontlicht | breites Gehäuse, drei weiße Leuchten im Dreieck | Frontscheinwerfer + Eisenbarren |
+| BR 146 Schlusslicht | drei rote Leuchten | Schlusslicht + Eisenbarren |
+| BR 146 Wechsellicht | vorn weiß, hinten rot | BR-146-Front + BR-146-Schluss |
+Auch hier mit Super Glue an den Zug kleben.
 
 ## Neu in 1.5.6
 - **Abfahrtstafel**: Rezept = Ankunftstafel + Uhr (formlos). Gleiche Einstellung wie die Ankunftstafel (Ziel = Bahnhofsname).

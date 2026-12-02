@@ -1,0 +1,82 @@
+{
+  "variants": {
+    "facing=up,modus=aus": {
+      "model": "zuglichter:block/br146_aus_r"
+    },
+    "facing=up,modus=an": {
+      "model": "zuglichter:block/br146_an_r"
+    },
+    "facing=up,modus=fern": {
+      "model": "zuglichter:block/br146_an_r"
+    },
+    "facing=down,modus=aus": {
+      "model": "zuglichter:block/br146_aus_r",
+      "x": 180
+    },
+    "facing=down,modus=an": {
+      "model": "zuglichter:block/br146_an_r",
+      "x": 180
+    },
+    "facing=down,modus=fern": {
+      "model": "zuglichter:block/br146_an_r",
+      "x": 180
+    },
+    "facing=north,modus=aus": {
+      "model": "zuglichter:block/br146_aus_r",
+      "x": 90
+    },
+    "facing=north,modus=an": {
+      "model": "zuglichter:block/br146_an_r",
+      "x": 90
+    },
+    "facing=north,modus=fern": {
+      "model": "zuglichter:block/br146_an_r",
+      "x": 90
+    },
+    "facing=south,modus=aus": {
+      "model": "zuglichter:block/br146_aus_r",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,modus=an": {
+      "model": "zuglichter:block/br146_an_r",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,modus=fern": {
+      "model": "zuglichter:block/br146_an_r",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,modus=aus": {
+      "model": "zuglichter:block/br146_aus_r",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,modus=an": {
+      "model": "zuglichter:block/br146_an_r",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,modus=fern": {
+      "model": "zuglichter:block/br146_an_r",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west,modus=aus": {
+      "model": "zuglichter:block/br146_aus_r",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,modus=an": {
+      "model": "zuglichter:block/br146_an_r",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,modus=fern": {
+      "model": "zuglichter:block/br146_an_r",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

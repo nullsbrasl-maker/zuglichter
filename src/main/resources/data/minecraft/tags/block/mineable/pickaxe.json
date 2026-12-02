@@ -8,6 +8,13 @@
     "zuglichter:innenlicht",
     "zuglichter:zielanzeige",
     "zuglichter:ankunftstafel",
-    "zuglichter:abfahrtstafel"
+    "zuglichter:abfahrtstafel",
+    "zuglichter:ice4_front",
+    "zuglichter:ice4_schluss",
+    "zuglichter:ice4_wechsel",
+    "zuglichter:ice4_innen",
+    "zuglichter:br146_front",
+    "zuglichter:br146_schluss",
+    "zuglichter:br146_wechsel"
   ]
 }

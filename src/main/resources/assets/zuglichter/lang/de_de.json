@@ -139,5 +139,12 @@
   "farbe.zuglichter.eigene": "Eigene",
   "block.zuglichter.ankunftstafel": "Ankunftstafel",
   "block.zuglichter.abfahrtstafel": "Abfahrtstafel",
-  "meldung.zuglichter.naechster_halt": "Nächster Halt: %s"
+  "meldung.zuglichter.naechster_halt": "Nächster Halt: %s",
+  "block.zuglichter.ice4_front": "ICE 4 Frontlicht (BR 412)",
+  "block.zuglichter.ice4_schluss": "ICE 4 Schlusslicht (BR 412)",
+  "block.zuglichter.ice4_wechsel": "ICE 4 Wechsellicht (BR 412)",
+  "block.zuglichter.ice4_innen": "ICE 4 Innenleiste (BR 412)",
+  "block.zuglichter.br146_front": "BR 146 Frontlicht",
+  "block.zuglichter.br146_schluss": "BR 146 Schlusslicht",
+  "block.zuglichter.br146_wechsel": "BR 146 Wechsellicht"
 }

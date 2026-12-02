@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "zuglichter:br146_front"
+    },
+    {
+      "item": "zuglichter:br146_schluss"
+    }
+  ],
+  "result": {
+    "id": "zuglichter:br146_wechsel",
+    "count": 1
+  }
+}

@@ -55,6 +55,20 @@ public class Zuglichter {
     public static final DeferredBlock<LampenBlock> INNENLICHT =
         BLOCKS.register("innenlicht", () -> new LampenBlock(LampenArt.INNEN, lampe(LampenArt.INNEN)));
 
+    public static final DeferredBlock<LampenBlock> ICE4_FRONT =
+        BLOCKS.register("ice4_front", () -> new LampenBlock(LampenArt.FRONT, lampe(LampenArt.FRONT)));
+    public static final DeferredBlock<LampenBlock> ICE4_SCHLUSS =
+        BLOCKS.register("ice4_schluss", () -> new LampenBlock(LampenArt.SCHLUSS, lampe(LampenArt.SCHLUSS)));
+    public static final DeferredBlock<WechsellichtBlock> ICE4_WECHSEL =
+        BLOCKS.register("ice4_wechsel", () -> new WechsellichtBlock(lampe(LampenArt.WECHSEL)));
+    public static final DeferredBlock<LampenBlock> BR146_FRONT =
+        BLOCKS.register("br146_front", () -> new LampenBlock(LampenArt.FRONT, lampe(LampenArt.FRONT)));
+    public static final DeferredBlock<LampenBlock> BR146_SCHLUSS =
+        BLOCKS.register("br146_schluss", () -> new LampenBlock(LampenArt.SCHLUSS, lampe(LampenArt.SCHLUSS)));
+    public static final DeferredBlock<WechsellichtBlock> BR146_WECHSEL =
+        BLOCKS.register("br146_wechsel", () -> new WechsellichtBlock(lampe(LampenArt.WECHSEL)));
+    public static final DeferredBlock<LampenBlock> ICE4_INNEN =
+        BLOCKS.register("ice4_innen", () -> new LampenBlock(LampenArt.INNEN, lampe(LampenArt.INNEN)));
     public static final DeferredBlock<AnzeigeBlock> ZIELANZEIGE =
         BLOCKS.register("zielanzeige", () -> new AnzeigeBlock(BlockBehaviour.Properties.of()
             .strength(0.8f).sound(SoundType.METAL).noOcclusion()));
@@ -94,6 +108,13 @@ public class Zuglichter {
                 ausgabe.accept(BLINKER.get());
                 ausgabe.accept(BREMSLICHT.get());
                 ausgabe.accept(INNENLICHT.get());
+                ausgabe.accept(ICE4_FRONT.get());
+                ausgabe.accept(ICE4_SCHLUSS.get());
+                ausgabe.accept(ICE4_WECHSEL.get());
+                ausgabe.accept(BR146_FRONT.get());
+                ausgabe.accept(BR146_SCHLUSS.get());
+                ausgabe.accept(BR146_WECHSEL.get());
+                ausgabe.accept(ICE4_INNEN.get());
                 ausgabe.accept(ZIELANZEIGE.get());
                 ausgabe.accept(ANKUNFTSTAFEL.get());
                 ausgabe.accept(ABFAHRTSTAFEL.get());
@@ -108,6 +129,13 @@ public class Zuglichter {
         ITEMS.registerSimpleBlockItem(BLINKER);
         ITEMS.registerSimpleBlockItem(BREMSLICHT);
         ITEMS.registerSimpleBlockItem(INNENLICHT);
+        ITEMS.registerSimpleBlockItem(ICE4_FRONT);
+        ITEMS.registerSimpleBlockItem(ICE4_SCHLUSS);
+        ITEMS.registerSimpleBlockItem(ICE4_WECHSEL);
+        ITEMS.registerSimpleBlockItem(BR146_FRONT);
+        ITEMS.registerSimpleBlockItem(BR146_SCHLUSS);
+        ITEMS.registerSimpleBlockItem(BR146_WECHSEL);
+        ITEMS.registerSimpleBlockItem(ICE4_INNEN);
         ITEMS.registerSimpleBlockItem(ZIELANZEIGE);
         ITEMS.registerSimpleBlockItem(ANKUNFTSTAFEL);
         ITEMS.registerSimpleBlockItem(ABFAHRTSTAFEL);

@@ -1,0 +1,160 @@
+{
+  "variants": {
+    "facing=up,modus=aus,rot=false": {
+      "model": "zuglichter:block/ice4_aus_w"
+    },
+    "facing=up,modus=aus,rot=true": {
+      "model": "zuglichter:block/ice4_aus_r"
+    },
+    "facing=up,modus=an,rot=false": {
+      "model": "zuglichter:block/ice4_an_w"
+    },
+    "facing=up,modus=an,rot=true": {
+      "model": "zuglichter:block/ice4_an_r"
+    },
+    "facing=up,modus=fern,rot=false": {
+      "model": "zuglichter:block/ice4_fern_w"
+    },
+    "facing=up,modus=fern,rot=true": {
+      "model": "zuglichter:block/ice4_an_r"
+    },
+    "facing=down,modus=aus,rot=false": {
+      "model": "zuglichter:block/ice4_aus_w",
+      "x": 180
+    },
+    "facing=down,modus=aus,rot=true": {
+      "model": "zuglichter:block/ice4_aus_r",
+      "x": 180
+    },
+    "facing=down,modus=an,rot=false": {
+      "model": "zuglichter:block/ice4_an_w",
+      "x": 180
+    },
+    "facing=down,modus=an,rot=true": {
+      "model": "zuglichter:block/ice4_an_r",
+      "x": 180
+    },
+    "facing=down,modus=fern,rot=false": {
+      "model": "zuglichter:block/ice4_fern_w",
+      "x": 180
+    },
+    "facing=down,modus=fern,rot=true": {
+      "model": "zuglichter:block/ice4_an_r",
+      "x": 180
+    },
+    "facing=north,modus=aus,rot=false": {
+      "model": "zuglichter:block/ice4_aus_w",
+      "x": 90
+    },
+    "facing=north,modus=aus,rot=true": {
+      "model": "zuglichter:block/ice4_aus_r",
+      "x": 90
+    },
+    "facing=north,modus=an,rot=false": {
+      "model": "zuglichter:block/ice4_an_w",
+      "x": 90
+    },
+    "facing=north,modus=an,rot=true": {
+      "model": "zuglichter:block/ice4_an_r",
+      "x": 90
+    },
+    "facing=north,modus=fern,rot=false": {
+      "model": "zuglichter:block/ice4_fern_w",
+      "x": 90
+    },
+    "facing=north,modus=fern,rot=true": {
+      "model": "zuglichter:block/ice4_an_r",
+      "x": 90
+    },
+    "facing=south,modus=aus,rot=false": {
+      "model": "zuglichter:block/ice4_aus_w",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,modus=aus,rot=true": {
+      "model": "zuglichter:block/ice4_aus_r",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,modus=an,rot=false": {
+      "model": "zuglichter:block/ice4_an_w",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,modus=an,rot=true": {
+      "model": "zuglichter:block/ice4_an_r",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,modus=fern,rot=false": {
+      "model": "zuglichter:block/ice4_fern_w",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,modus=fern,rot=true": {
+      "model": "zuglichter:block/ice4_an_r",
+      "x": 90,
+      "y": 180
+    },
+    "facing=east,modus=aus,rot=false": {
+      "model": "zuglichter:block/ice4_aus_w",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,modus=aus,rot=true": {
+      "model": "zuglichter:block/ice4_aus_r",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,modus=an,rot=false": {
+      "model": "zuglichter:block/ice4_an_w",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,modus=an,rot=true": {
+      "model": "zuglichter:block/ice4_an_r",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,modus=fern,rot=false": {
+      "model": "zuglichter:block/ice4_fern_w",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,modus=fern,rot=true": {
+      "model": "zuglichter:block/ice4_an_r",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west,modus=aus,rot=false": {
+      "model": "zuglichter:block/ice4_aus_w",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,modus=aus,rot=true": {
+      "model": "zuglichter:block/ice4_aus_r",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,modus=an,rot=false": {
+      "model": "zuglichter:block/ice4_an_w",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,modus=an,rot=true": {
+      "model": "zuglichter:block/ice4_an_r",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,modus=fern,rot=false": {
+      "model": "zuglichter:block/ice4_fern_w",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,modus=fern,rot=true": {
+      "model": "zuglichter:block/ice4_an_r",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

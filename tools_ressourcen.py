@@ -93,7 +93,52 @@ for n,m in [('frontscheinwerfer','frontscheinwerfer_an'),('schlusslicht','schlus
     w(f'assets/zuglichter/models/item/{n}.json',{'parent':'zuglichter:block/'+m})
     w(f'data/zuglichter/loot_table/blocks/{n}.json',{'type':'minecraft:block','pools':[{'rolls':1,
       'entries':[{'type':'minecraft:item','name':'zuglichter:'+n}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
-w('data/minecraft/tags/block/mineable/pickaxe.json',{'values':['zuglichter:'+n for n in ['frontscheinwerfer','schlusslicht','wechsellicht','blinker','bremslicht','innenlicht','zielanzeige','ankunftstafel','abfahrtstafel']]})
+
+# ---- Lichtsaetze ICE 4 (BR 412) und BR 146
+def _satz(praefix,gehaeuse,linsen):
+    for zustand,farbe,an in [('aus_w','weiss_aus',False),('an_w','weiss_an',True),('fern_w','weiss_fern',True),('aus_r','rot_aus',False),('an_r','rot_an',True)]:
+        el=[box(a,b,'g') for a,b in gehaeuse]+[box(a,b,'l',an) for a,b in linsen]
+        w(f'assets/zuglichter/models/block/{praefix}_{zustand}.json',{'parent':'minecraft:block/block',
+          'textures':{'g':'zuglichter:block/gehaeuse','l':'zuglichter:block/'+farbe,'particle':'zuglichter:block/gehaeuse'},
+          'elements':el,'display':{'gui':{'rotation':[60,45,0],'translation':[0,2,0],'scale':[1,1,1]}}})
+def _zustaende(name,praefix,art):
+    v={}
+    for f,r in ROTATION.items():
+        for m in ['aus','an','fern']:
+            for rot in ([False,True] if art=='wechsel' else [None]):
+                rot_rot = (art=='schluss') or rot
+                suf=('aus' if m=='aus' else 'an' if (rot_rot or m=='an') else 'fern')+('_r' if rot_rot else '_w')
+                key=f'facing={f},modus={m}'+('' if rot is None else f',rot={str(rot).lower()}')
+                v[key]={'model':f'zuglichter:block/{praefix}_{suf}',**r}
+    w(f'assets/zuglichter/blockstates/{name}.json',{'variants':v})
+    w(f'assets/zuglichter/models/item/{name}.json',{'parent':f'zuglichter:block/{praefix}_{"an_r" if art=="schluss" else "aus_w"}'})
+    w(f'data/zuglichter/loot_table/blocks/{name}.json',{'type':'minecraft:block','pools':[{'rolls':1,
+      'entries':[{'type':'minecraft:item','name':'zuglichter:'+name}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
+# ICE 4: flache Leuchtleisten
+_satz('ice4',[([0.5,0,4.5],[15.5,2,11.5])],[([1.5,2,5.2],[14.5,2.9,7]),([1.5,2,9],[14.5,2.9,10.8])])
+# BR 146: breites Gehaeuse mit drei Leuchten im Dreieck
+_satz('br146',[([1,0,2.5],[15,2,13.5])],[([2,2,3.5],[6,3,7]),([10,2,3.5],[14,3,7]),([6,2,8],[10,3,12])])
+for _k in ['ice4','br146']:
+    _zustaende(_k+'_front',_k,'front'); _zustaende(_k+'_schluss',_k,'schluss'); _zustaende(_k+'_wechsel',_k,'wechsel')
+    w(f'data/zuglichter/recipe/{_k}_front.json',{'type':'minecraft:crafting_shapeless','category':'redstone',
+      'ingredients':[{'item':'zuglichter:frontscheinwerfer'},{'item':'minecraft:iron_ingot'}],'result':{'id':f'zuglichter:{_k}_front','count':1}})
+    w(f'data/zuglichter/recipe/{_k}_schluss.json',{'type':'minecraft:crafting_shapeless','category':'redstone',
+      'ingredients':[{'item':'zuglichter:schlusslicht'},{'item':'minecraft:iron_ingot'}],'result':{'id':f'zuglichter:{_k}_schluss','count':1}})
+    w(f'data/zuglichter/recipe/{_k}_wechsel.json',{'type':'minecraft:crafting_shapeless','category':'redstone',
+      'ingredients':[{'item':f'zuglichter:{_k}_front'},{'item':f'zuglichter:{_k}_schluss'}],'result':{'id':f'zuglichter:{_k}_wechsel','count':1}})
+# ICE 4 Innenlicht: lange Leuchtleiste
+for _z,_f,_an in [('aus','weiss_aus',False),('an','weiss_an',True)]:
+    w(f'assets/zuglichter/models/block/ice4_innen_{_z}.json',{'parent':'minecraft:block/block',
+      'textures':{'g':'zuglichter:block/gehaeuse','l':'zuglichter:block/'+_f,'particle':'zuglichter:block/gehaeuse'},
+      'elements':[box([0,0,6],[16,1,10],'g'),box([0.5,1,6.6],[15.5,1.8,9.4],'l',_an)]})
+w('assets/zuglichter/blockstates/ice4_innen.json',{'variants':{f'facing={f},modus={m}':
+  {'model':'zuglichter:block/ice4_innen_'+('aus' if m=='aus' else 'an'),**r} for f,r in ROTATION.items() for m in ['aus','an','fern']}})
+w('assets/zuglichter/models/item/ice4_innen.json',{'parent':'zuglichter:block/ice4_innen_aus'})
+w('data/zuglichter/loot_table/blocks/ice4_innen.json',{'type':'minecraft:block','pools':[{'rolls':1,
+  'entries':[{'type':'minecraft:item','name':'zuglichter:ice4_innen'}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
+w('data/zuglichter/recipe/ice4_innen.json',{'type':'minecraft:crafting_shapeless','category':'redstone',
+  'ingredients':[{'item':'zuglichter:innenlicht'},{'item':'minecraft:iron_ingot'}],'result':{'id':'zuglichter:ice4_innen','count':1}})
+w('data/minecraft/tags/block/mineable/pickaxe.json',{'values':['zuglichter:'+n for n in ['frontscheinwerfer','schlusslicht','wechsellicht','blinker','bremslicht','innenlicht','zielanzeige','ankunftstafel','abfahrtstafel','ice4_front','ice4_schluss','ice4_wechsel','ice4_innen','br146_front','br146_schluss','br146_wechsel']]})
 def rezept(name,pattern,key,n):
     w(f'data/zuglichter/recipe/{name}.json',{'type':'minecraft:crafting_shaped','category':'redstone','pattern':pattern,
       'key':{k:{'item':v} for k,v in key.items()},'result':{'id':'zuglichter:'+name,'count':n}})
@@ -164,5 +209,6 @@ de.update({'block.zuglichter.innenlicht': 'Innenbeleuchtung', 'key.zuglichter.ho
 de.update({'key.categories.zuglichter_kamera': 'Zuglichter: Free Cam', 'key.zuglichter.cam_vor': 'Kamera vorwärts', 'key.zuglichter.cam_zurueck': 'Kamera rückwärts', 'key.zuglichter.cam_links': 'Kamera links', 'key.zuglichter.cam_rechts': 'Kamera rechts', 'key.zuglichter.cam_hoch': 'Kamera hoch', 'key.zuglichter.cam_runter': 'Kamera runter', 'menue.zuglichter.klingel': 'Klingel', 'menue.zuglichter.klingeln': 'Klingeln', 'menue.zuglichter.ordner': 'Ordner öffnen', 'menue.zuglichter.neu_laden': 'Neu laden', 'menue.zuglichter.eigen': '★ %s', 'menue.zuglichter.eigen_stereo': '★ %s (Stereo)', 'menue.zuglichter.fehlt': '%s (fehlt)', 'klingel.zuglichter.glocke': 'Glocke'})
 de.update({'block.zuglichter.zielanzeige': 'Zielanzeige', 'item.zuglichter.anzeigen_werkzeug': 'Anzeigen-Werkzeug', 'meldung.zuglichter.keine_anzeige': 'Dieser Zug hat keine Zielanzeige.', 'meldung.zuglichter.kamera_an': 'Free Cam AN: Pfeile = Kamera, WASD = Figur, , = Punkt, . = Fahrt, O = Zug anvisieren', 'meldung.zuglichter.punkt': 'Kamerapunkt %s gesetzt', 'meldung.zuglichter.punkte_voll': 'Maximal 30 Kamerapunkte.', 'meldung.zuglichter.zu_wenig_punkte': 'Setz zuerst mindestens 2 Kamerapunkte.', 'meldung.zuglichter.fahrt_stopp': 'Kamerafahrt angehalten', 'meldung.zuglichter.punkte_geloescht': 'Kamerapunkte gelöscht', 'meldung.zuglichter.zielen_an': 'Kamera schaut dem Zug nach', 'meldung.zuglichter.zielen_aus': 'Anvisieren AUS', 'key.zuglichter.cam_punkt': 'Kamerapunkt setzen', 'key.zuglichter.cam_fahrt': 'Kamerafahrt starten/stoppen', 'key.zuglichter.cam_loeschen': 'Kamerapunkte löschen', 'key.zuglichter.cam_zielen': 'Zug anvisieren', 'menue.zuglichter.anzeigen': 'Zielanzeigen bearbeiten', 'editor.zuglichter.titel': 'ANZEIGEN-EDITOR', 'editor.zuglichter.linie': 'Linie', 'editor.zuglichter.ziel': 'Ziel', 'editor.zuglichter.zusatz': 'Zusatzzeile (z. B. über Hbf)', 'editor.zuglichter.hex': 'Farbcode', 'editor.zuglichter.kasten': 'Linienfarbe', 'editor.zuglichter.nummer': 'Nummer', 'editor.zuglichter.schrift': 'Zielschrift', 'editor.zuglichter.breite': 'Breite (Blöcke)', 'editor.zuglichter.effekt': 'Effekt', 'editor.zuglichter.effekt.0': 'Normal', 'editor.zuglichter.effekt.1': 'Blinken', 'editor.zuglichter.effekt.2': 'Wechsel', 'editor.zuglichter.schnelltext': 'Schnelltext ▶', 'editor.zuglichter.laden': 'Vorlage laden (%s)', 'editor.zuglichter.merken': 'Als Vorlage', 'editor.zuglichter.weg': 'Löschen', 'editor.zuglichter.gemerkt': 'Vorlage gespeichert', 'editor.zuglichter.fehler': 'Speichern fehlgeschlagen', 'editor.zuglichter.ganzer_zug': 'Ganzer Zug (%s)', 'editor.zuglichter.speichern': 'Speichern', 'editor.zuglichter.abbrechen': 'Abbrechen', 'farbe.zuglichter.blau': 'Blau', 'farbe.zuglichter.hellblau': 'Hellblau', 'farbe.zuglichter.rot': 'Rot', 'farbe.zuglichter.gruen': 'Grün', 'farbe.zuglichter.gelb': 'Gelb', 'farbe.zuglichter.orange': 'Orange', 'farbe.zuglichter.violett': 'Violett', 'farbe.zuglichter.pink': 'Pink', 'farbe.zuglichter.braun': 'Braun', 'farbe.zuglichter.grau': 'Grau', 'farbe.zuglichter.schwarz': 'Schwarz', 'farbe.zuglichter.weiss': 'Weiß', 'farbe.zuglichter.led': 'LED-Orange', 'farbe.zuglichter.eigene': 'Eigene'})
 de.update({'block.zuglichter.ankunftstafel':'Ankunftstafel','block.zuglichter.abfahrtstafel':'Abfahrtstafel','meldung.zuglichter.naechster_halt':'Nächster Halt: %s'})
+de.update({'block.zuglichter.ice4_front': 'ICE 4 Frontlicht (BR 412)', 'block.zuglichter.ice4_schluss': 'ICE 4 Schlusslicht (BR 412)', 'block.zuglichter.ice4_wechsel': 'ICE 4 Wechsellicht (BR 412)', 'block.zuglichter.ice4_innen': 'ICE 4 Innenleiste (BR 412)', 'block.zuglichter.br146_front': 'BR 146 Frontlicht', 'block.zuglichter.br146_schluss': 'BR 146 Schlusslicht', 'block.zuglichter.br146_wechsel': 'BR 146 Wechsellicht'})
 w('assets/zuglichter/lang/de_de.json',de)
 w('assets/zuglichter/lang/en_us.json',de)
