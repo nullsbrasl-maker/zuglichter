@@ -46,6 +46,10 @@ public class AnzeigeBlock extends Block implements EntityBlock {
         return defaultBlockState().setValue(FACING, seite);
     }
 
+    public Anzeige standard() {
+        return Anzeige.STANDARD;
+    }
+
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new AnzeigeBlockEntity(pos, state);
@@ -67,7 +71,7 @@ public class AnzeigeBlock extends Block implements EntityBlock {
         if (!stack.is(Zuglichter.WERKZEUG.get()))
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (player instanceof ServerPlayer spieler && level.getBlockEntity(pos) instanceof AnzeigeBlockEntity anzeige)
-            AnzeigeServer.oeffnen(spieler, anzeige.sicherId(), java.util.List.of());
+            AnzeigeServer.oeffnen(spieler, anzeige.sicherId(), java.util.List.of(), standard());
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 

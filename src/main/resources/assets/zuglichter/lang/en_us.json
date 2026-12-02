@@ -136,5 +136,7 @@
   "farbe.zuglichter.schwarz": "Schwarz",
   "farbe.zuglichter.weiss": "Weiß",
   "farbe.zuglichter.led": "LED-Orange",
-  "farbe.zuglichter.eigene": "Eigene"
+  "farbe.zuglichter.eigene": "Eigene",
+  "block.zuglichter.ankunftstafel": "Ankunftstafel",
+  "meldung.zuglichter.naechster_halt": "Nächster Halt: %s"
 }

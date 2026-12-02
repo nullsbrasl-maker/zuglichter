@@ -81,9 +81,13 @@ public class ZuglichterClient {
             KameraTasten.ALLE.forEach(event::register);
         });
         modBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
-            event -> event.registerBlockEntityRenderer(Zuglichter.ANZEIGE_TYP.get(), AnzeigeRenderer::new));
+            event -> {
+                event.registerBlockEntityRenderer(Zuglichter.ANZEIGE_TYP.get(), k -> new AnzeigeRenderer(k, false));
+                event.registerBlockEntityRenderer(Zuglichter.TAFEL_TYP.get(), k -> new AnzeigeRenderer(k, true));
+            });
         NeoForge.EVENT_BUS.addListener(ClientPlayerNetworkEvent.LoggingOut.class, event -> {
             AnzeigeCache.leeren();
+            AnkunftCache.leeren();
             Kamerafahrt.leeren();
         });
         modBus.addListener(AddPackFindersEvent.class, EigeneSounds::paketAnmelden);

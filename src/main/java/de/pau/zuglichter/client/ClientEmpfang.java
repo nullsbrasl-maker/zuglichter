@@ -32,6 +32,10 @@ public final class ClientEmpfang {
         Minecraft.getInstance().setScreen(new AnzeigeEditor(paket.anzeige(), paket.imZug()));
     }
 
+    public static void ankunft(Pakete.AnkunftStand paket) {
+        AnkunftCache.setze(paket.liste());
+    }
+
     public static void stand(Pakete.AnzeigeStand paket) {
         AnzeigeCache.setze(paket.id(), paket.anzeige());
     }

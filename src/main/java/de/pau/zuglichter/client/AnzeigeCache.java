@@ -18,6 +18,10 @@ public final class AnzeigeCache {
         return id == null ? Anzeige.STANDARD : INHALTE.getOrDefault(id, Anzeige.STANDARD);
     }
 
+    static Anzeige hole(UUID id, Anzeige standard) {
+        return id == null ? standard : INHALTE.getOrDefault(id, standard);
+    }
+
     static void leeren() {
         INHALTE.clear();
     }

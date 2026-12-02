@@ -35,6 +35,10 @@ public class AnzeigeSpeicher extends SavedData {
         return inhalte.getOrDefault(id, Anzeige.STANDARD);
     }
 
+    public Anzeige hole(UUID id, Anzeige standard) {
+        return inhalte.getOrDefault(id, standard);
+    }
+
     public Map<UUID, Anzeige> alle() {
         return inhalte;
     }

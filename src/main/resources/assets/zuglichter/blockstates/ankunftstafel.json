@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "zuglichter:block/ankunftstafel",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "zuglichter:block/ankunftstafel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "zuglichter:block/ankunftstafel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "zuglichter:block/ankunftstafel",
+      "y": 270
+    }
+  }
+}

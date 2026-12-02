@@ -6,6 +6,7 @@
     "zuglichter:blinker",
     "zuglichter:bremslicht",
     "zuglichter:innenlicht",
-    "zuglichter:zielanzeige"
+    "zuglichter:zielanzeige",
+    "zuglichter:ankunftstafel"
   ]
 }

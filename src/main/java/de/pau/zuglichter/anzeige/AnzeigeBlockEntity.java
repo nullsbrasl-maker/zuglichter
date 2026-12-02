@@ -21,7 +21,11 @@ public class AnzeigeBlockEntity extends BlockEntity {
     private UUID id;
 
     public AnzeigeBlockEntity(BlockPos pos, BlockState state) {
-        super(Zuglichter.ANZEIGE_TYP.get(), pos, state);
+        this(Zuglichter.ANZEIGE_TYP.get(), pos, state);
+    }
+
+    protected AnzeigeBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> typ, BlockPos pos, BlockState state) {
+        super(typ, pos, state);
     }
 
     public UUID id() {

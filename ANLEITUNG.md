@@ -4,7 +4,7 @@
 1. **Java 21 (JDK)** installieren: https://adoptium.net (Temurin 21, bei der Installation "JAVA_HOME setzen" aktivieren)
 2. ZIP **vollständig entpacken**
 3. `BAUEN.bat` doppelklicken. Beim ersten Mal wird viel heruntergeladen, das kann mehrere Minuten dauern.
-4. `build/libs/zuglichter-1.5.0.jar` zusammen mit **Create** in den `mods`-Ordner legen.
+4. `build/libs/zuglichter-1.5.5.jar` zusammen mit **Create** in den `mods`-Ordner legen.
 
 Linux/macOS: `chmod +x gradlew && ./gradlew build`
 
@@ -77,6 +77,23 @@ Auswahl beginnt wieder beim Standard.
 
 Neuer Block: Innenbeleuchtung (Frontscheinwerfer + Glasscheibe, formlos). Am besten an die Wagendecke.
 Alle Sounds sind selbst erzeugt (tools_sounds.py).
+
+## Neu in 1.5.5
+
+### Ankunftstafel
+Rezept (formlos): Eisenbarren + Glasscheibe + Glowstonestaub + Redstone.
+Die Tafel zeigt bis zu 3 Bahnen mit Linie, Ziel und Zeit ("fährt ein", "40 Sek", "3 Min", "hält").
+Linie und Ziel nimmt sie von der Zielanzeige am Zug, sonst vom Zugnamen. Es zählen Züge mit Fahrplan-Ziel
+(Create-Bahnhof) und Züge, die an einem Bahnhof stehen.
+Einstellen mit dem Anzeigen-Werkzeug (Rechtsklick): "Linie" = Überschrift, **"Ziel" = Name des Create-Bahnhofs**
+(genau wie im Bahnhofsblock, leer = alle Bahnhöfe), Farben, Breite 1-6.
+Wer im Zug sitzt, sieht oben "Nächster Halt: ...".
+Die Zeit ist eine Schätzung aus Entfernung und Tempo.
+
+### Test-Checkliste (1.5.5)
+- Bahnhofsname in der Tafel eintragen, Zug mit Fahrplan losschicken: erscheint er, läuft der Countdown, steht "hält"?
+- Zug mit Zielanzeige: stehen Linie und Ziel in der Tafel?
+- "Nächster Halt" erscheint beim Einsteigen und nach jedem Halt?
 
 ## Neu in 1.5.0
 

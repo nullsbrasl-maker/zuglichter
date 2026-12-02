@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
 import de.pau.zuglichter.anzeige.Anzeige;
+import de.pau.zuglichter.anzeige.AnkunftLayout;
 import de.pau.zuglichter.anzeige.AnzeigeBlock;
 import de.pau.zuglichter.anzeige.AnzeigeBlockEntity;
 import de.pau.zuglichter.anzeige.AnzeigeLayout;
@@ -25,14 +26,17 @@ public class AnzeigeRenderer implements BlockEntityRenderer<AnzeigeBlockEntity> 
     private static final float EINHEIT = 0.5f / AnzeigeLayout.HOEHE;
     private final Font schrift;
 
-    public AnzeigeRenderer(BlockEntityRendererProvider.Context kontext) {
+    private final boolean tafel;
+
+    public AnzeigeRenderer(BlockEntityRendererProvider.Context kontext, boolean tafel) {
         this.schrift = kontext.getFont();
+        this.tafel = tafel;
     }
 
     @Override
     public void render(AnzeigeBlockEntity tafel, float anteil, PoseStack pose, MultiBufferSource puffer,
                        int licht, int overlay) {
-        Anzeige anzeige = AnzeigeCache.hole(tafel.id());
+        Anzeige anzeige = AnzeigeCache.hole(tafel.id(), this.tafel ? de.pau.zuglichter.anzeige.TafelBlock.STANDARD_INHALT : Anzeige.STANDARD);
         Minecraft mc = Minecraft.getInstance();
         long zeit = mc.level == null ? 0 : mc.level.getGameTime();
 
@@ -40,11 +44,10 @@ public class AnzeigeRenderer implements BlockEntityRenderer<AnzeigeBlockEntity> 
         pose.translate(0.5f, 0.5f, 0.5f);
         pose.mulPose(Axis.YP.rotationDegrees(-tafel.getBlockState().getValue(AnzeigeBlock.FACING).toYRot()));
         // Knapp vor die Vorderseite des flachen Gehaeuses
-        pose.translate(-anzeige.breite() / 2f, 0.25f, -0.5f + 3 / 16f + 0.004f);
+        pose.translate(-anzeige.breite() / 2f, this.tafel ? 0.5f : 0.25f, -0.5f + 3 / 16f + 0.004f);
         pose.scale(EINHEIT, -EINHEIT, EINHEIT);
 
-        AnzeigeLayout.zeichnen(anzeige, zeit, schrift::width, schrift::plainSubstrByWidth,
-            new AnzeigeLayout.Maler() {
+        AnzeigeLayout.Maler maler = new AnzeigeLayout.Maler() {
                 @Override
                 public void flaeche(float x0, float y0, float x1, float y1, int argb, int ebene) {
                     VertexConsumer ecken = puffer.getBuffer(RenderType.textBackground());
@@ -65,7 +68,12 @@ public class AnzeigeRenderer implements BlockEntityRenderer<AnzeigeBlockEntity> 
                         Font.DisplayMode.POLYGON_OFFSET, 0, LightTexture.FULL_BRIGHT);
                     pose.popPose();
                 }
-            });
+            };
+        if (this.tafel)
+            AnkunftLayout.zeichnen(anzeige, AnkunftCache.liste(), AnkunftCache.sekundenSeitStand(), zeit,
+                schrift::width, schrift::plainSubstrByWidth, maler);
+        else
+            AnzeigeLayout.zeichnen(anzeige, zeit, schrift::width, schrift::plainSubstrByWidth, maler);
         pose.popPose();
     }
 

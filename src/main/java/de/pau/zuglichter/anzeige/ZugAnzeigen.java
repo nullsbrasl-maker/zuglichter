@@ -31,7 +31,7 @@ public final class ZugAnzeigen {
             if (waggon.getContraption() == null)
                 continue;
             for (StructureBlockInfo info : waggon.getContraption().getBlocks().values()) {
-                UUID id = id(info);
+                UUID id = info.state().getBlock() instanceof TafelBlock ? null : id(info);
                 if (id != null && !ids.contains(id))
                     ids.add(id);
             }
@@ -40,20 +40,25 @@ public final class ZugAnzeigen {
     }
 
     public static void anmelden() {
-        MovingInteractionBehaviour.REGISTRY.register(Zuglichter.ZIELANZEIGE.get(), new MovingInteractionBehaviour() {
+        MovingInteractionBehaviour verhalten = new MovingInteractionBehaviour() {
             @Override
             public boolean handlePlayerInteraction(Player player, InteractionHand hand, BlockPos localPos,
                                                    AbstractContraptionEntity waggon) {
                 if (!player.getItemInHand(hand).is(Zuglichter.WERKZEUG.get()))
                     return false;
                 if (player instanceof ServerPlayer spieler && waggon.getContraption() != null) {
-                    UUID id = id(waggon.getContraption().getBlocks().get(localPos));
-                    if (id != null)
+                    StructureBlockInfo info = waggon.getContraption().getBlocks().get(localPos);
+                    UUID id = id(info);
+                    if (id != null && info.state().getBlock() instanceof TafelBlock)
+                        AnzeigeServer.oeffnen(spieler, id, List.of(), TafelBlock.STANDARD_INHALT);
+                    else if (id != null)
                         AnzeigeServer.oeffnen(spieler, id, sammeln(ZugLichtSteuerung.alleWaggons(waggon)));
                 }
                 return true;
             }
-        });
+        };
+        MovingInteractionBehaviour.REGISTRY.register(Zuglichter.ZIELANZEIGE.get(), verhalten);
+        MovingInteractionBehaviour.REGISTRY.register(Zuglichter.ANKUNFTSTAFEL.get(), verhalten);
     }
 
     private ZugAnzeigen() {}

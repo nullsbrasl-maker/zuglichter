@@ -36,7 +36,7 @@ public record Anzeige(String linie, String ziel, String zusatz, int linienFarbe,
             puffer.readByte(), puffer.readByte()));
 
     public Anzeige geprueft() {
-        return new Anzeige(kurz(linie, 5), kurz(ziel, 48), kurz(zusatz, 48),
+        return new Anzeige(kurz(linie, 12), kurz(ziel, 48), kurz(zusatz, 48),
             linienFarbe & 0xFFFFFF, nummerFarbe & 0xFFFFFF, zielFarbe & 0xFFFFFF,
             Mth.clamp(breite, 1, MAX_BREITE), Mth.clamp(effekt, NORMAL, WECHSEL));
     }

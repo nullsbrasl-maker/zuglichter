@@ -76,7 +76,7 @@ public class AnzeigeEditor extends Screen {
         oben = (height - HOEHE) / 2;
         vorlagen = AnzeigeVorlagen.laden();
 
-        feld(10, 0, 62, 5, linie, "editor.zuglichter.linie", w -> linie = w);
+        feld(10, 0, 62, 12, linie, "editor.zuglichter.linie", w -> linie = w);
         feld(76, 0, 214, 48, ziel, "editor.zuglichter.ziel", w -> ziel = w);
         feld(10, 1, 210, 48, zusatz, "editor.zuglichter.zusatz", w -> zusatz = w);
         // Eigene Farbe hinter der Nummer als Hex-Wert, z. B. 1230C8

@@ -17,9 +17,13 @@ public final class AnzeigeServer {
 
     /** @param zug alle Anzeigen desselben Zuges, leer bei einer Anzeige in der Welt */
     public static void oeffnen(ServerPlayer spieler, UUID id, List<UUID> zug) {
+        oeffnen(spieler, id, zug, Anzeige.STANDARD);
+    }
+
+    public static void oeffnen(ServerPlayer spieler, UUID id, List<UUID> zug, Anzeige standard) {
         OFFEN.put(spieler.getUUID(), new Bearbeitung(id, List.copyOf(zug)));
         PacketDistributor.sendToPlayer(spieler,
-            new Pakete.AnzeigeOeffnen(AnzeigeSpeicher.von(spieler.server).hole(id), zug.size()));
+            new Pakete.AnzeigeOeffnen(AnzeigeSpeicher.von(spieler.server).hole(id, standard), zug.size()));
     }
 
     public static void speichern(ServerPlayer spieler, Anzeige anzeige, boolean ganzerZug) {

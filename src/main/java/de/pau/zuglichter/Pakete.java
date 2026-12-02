@@ -1,6 +1,7 @@
 package de.pau.zuglichter;
 
 import de.pau.zuglichter.anzeige.Anzeige;
+import de.pau.zuglichter.anzeige.AnkunftServer;
 import de.pau.zuglichter.anzeige.AnzeigeServer;
 import de.pau.zuglichter.client.ClientEmpfang;
 import io.netty.buffer.ByteBuf;
@@ -111,6 +112,18 @@ public final class Pakete {
         }
     }
 
+    /** Server -> Client: alle einfahrenden und haltenden Bahnen. */
+    public record AnkunftStand(java.util.List<AnkunftServer.Eintrag> liste) implements CustomPacketPayload {
+        public static final CustomPacketPayload.Type<AnkunftStand> TYPE = typ("ankunft_stand");
+        public static final StreamCodec<ByteBuf, AnkunftStand> CODEC = StreamCodec.composite(
+            AnkunftServer.Eintrag.CODEC.apply(ByteBufCodecs.list()), AnkunftStand::liste, AnkunftStand::new);
+
+        @Override
+        public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
     /** Server -> Client: aktueller Inhalt einer Anzeige. */
     public record AnzeigeStand(UUID id, Anzeige anzeige) implements CustomPacketPayload {
         public static final CustomPacketPayload.Type<AnzeigeStand> TYPE = typ("anzeige_stand");
@@ -124,7 +137,7 @@ public final class Pakete {
     }
 
     public static void registrieren(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar netz = event.registrar("5");
+        PayloadRegistrar netz = event.registrar("6");
         netz.playToServer(LichtPaket.TYPE, LichtPaket.CODEC, (paket, kontext) -> {
             if (kontext.player() instanceof ServerPlayer spieler
                 && paket.aktion() >= 0 && paket.aktion() < Aktion.values().length)
@@ -147,6 +160,8 @@ public final class Pakete {
         netz.playToClient(Klang.TYPE, Klang.CODEC, (paket, kontext) -> ClientEmpfang.klang(paket));
         netz.playToClient(AnzeigeOeffnen.TYPE, AnzeigeOeffnen.CODEC,
             (paket, kontext) -> ClientEmpfang.editor(paket));
+        netz.playToClient(AnkunftStand.TYPE, AnkunftStand.CODEC,
+            (paket, kontext) -> ClientEmpfang.ankunft(paket));
         netz.playToClient(AnzeigeStand.TYPE, AnzeigeStand.CODEC,
             (paket, kontext) -> ClientEmpfang.stand(paket));
         netz.playToClient(MenueDaten.TYPE, MenueDaten.CODEC, (paket, kontext) -> ClientEmpfang.menue(paket));
