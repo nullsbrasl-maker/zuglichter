@@ -11,18 +11,18 @@ public final class AnkunftLayout {
     private static final int ZEILEN = 3;
     private static final float SKALA = 0.62f;
 
-    public static void zeichnen(Anzeige a, List<AnkunftServer.Eintrag> alle, float sekundenSeitStand, long zeit,
+    public static void zeichnen(Anzeige a, List<AnkunftServer.Eintrag> alle, float sekundenSeitStand, long zeit, boolean abfahrt, String uhr,
                                 ToIntFunction<String> textBreite, BiFunction<String, Integer, String> kuerzen,
                                 AnzeigeLayout.Maler maler) {
         float w = a.breite() * AnzeigeLayout.JE_BLOCK;
         maler.flaeche(0, 0, w, HOEHE, 0xFF050608, 0);
         maler.flaeche(0, 0, w, 7, 0xFF000000 | a.linienFarbe(), 1);
-        String titel = a.linie().isEmpty() ? "Ankunft" : a.linie();
-        maler.text(titel, 2, 0.6f, 0.75f, 0.75f, 0xFF000000 | a.nummerFarbe());
-        if (!a.ziel().isEmpty()) {
-            float b = textBreite.applyAsInt(a.ziel()) * 0.75f;
-            maler.text(a.ziel(), w - b - 2, 0.6f, 0.75f, 0.75f, 0xFF000000 | a.nummerFarbe());
-        }
+        String titel = a.linie().isEmpty() ? (abfahrt ? "Abfahrt" : "Ankunft") : a.linie();
+        if (!a.ziel().isEmpty())
+            titel += "  " + a.ziel();
+        float ub = textBreite.applyAsInt(uhr) * 0.75f;
+        maler.text(kuerzen.apply(titel, (int) ((w - ub - 8) / 0.75f)), 2, 0.6f, 0.75f, 0.75f, 0xFF000000 | a.nummerFarbe());
+        maler.text(uhr, w - ub - 2, 0.6f, 0.75f, 0.75f, 0xFF000000 | a.nummerFarbe());
 
         List<AnkunftServer.Eintrag> meine = new ArrayList<>();
         for (AnkunftServer.Eintrag e : alle)
@@ -48,19 +48,19 @@ public final class AnkunftLayout {
             String zeitText;
             int zeitFarbe = farbe;
             if (e.halt()) {
-                zeitText = "hält";
+                zeitText = abfahrt ? "Einsteigen" : "hält";
                 zeitFarbe = 0xFF60E070;
             } else if (e.eta() < 0) {
                 zeitText = "wartet";
                 zeitFarbe = 0xFF808890;
             } else if (sek <= 15) {
-                zeitText = "fährt ein";
+                zeitText = abfahrt ? "gleich" : "fährt ein";
                 if (zeit / 10 % 2 == 0)
                     zeitFarbe = 0xFFFFFFFF;
             } else if (sek < 60) {
-                zeitText = sek + " Sek";
+                zeitText = (abfahrt ? "in " : "") + sek + " Sek";
             } else {
-                zeitText = (sek + 30) / 60 + " Min";
+                zeitText = (abfahrt ? "in " : "") + (sek + 30) / 60 + " Min";
             }
             float zb = textBreite.applyAsInt(zeitText) * SKALA;
             maler.text(zeitText, w - zb - 2, y, SKALA, SKALA, zeitFarbe);

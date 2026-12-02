@@ -138,5 +138,6 @@
   "farbe.zuglichter.led": "LED-Orange",
   "farbe.zuglichter.eigene": "Eigene",
   "block.zuglichter.ankunftstafel": "Ankunftstafel",
+  "block.zuglichter.abfahrtstafel": "Abfahrtstafel",
   "meldung.zuglichter.naechster_halt": "Nächster Halt: %s"
 }

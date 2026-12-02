@@ -60,7 +60,10 @@ public class Zuglichter {
             .strength(0.8f).sound(SoundType.METAL).noOcclusion()));
     public static final DeferredBlock<TafelBlock> ANKUNFTSTAFEL =
         BLOCKS.register("ankunftstafel", () -> new TafelBlock(BlockBehaviour.Properties.of()
-            .strength(0.8f).sound(SoundType.METAL).noOcclusion()));
+            .strength(0.8f).sound(SoundType.METAL).noOcclusion(), false));
+    public static final DeferredBlock<TafelBlock> ABFAHRTSTAFEL =
+        BLOCKS.register("abfahrtstafel", () -> new TafelBlock(BlockBehaviour.Properties.of()
+            .strength(0.8f).sound(SoundType.METAL).noOcclusion(), true));
     public static final DeferredItem<Item> WERKZEUG =
         ITEMS.register("anzeigen_werkzeug", () -> new Item(new Item.Properties().stacksTo(1)));
 
@@ -72,7 +75,7 @@ public class Zuglichter {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TafelBlockEntity>> TAFEL_TYP =
         BLOCK_ENTITIES.register("ankunftstafel", () -> BlockEntityType.Builder
-            .of(TafelBlockEntity::new, ANKUNFTSTAFEL.get()).build(null));
+            .of(TafelBlockEntity::new, ANKUNFTSTAFEL.get(), ABFAHRTSTAFEL.get()).build(null));
 
     /** Unsichtbarer Hilfsblock, der die Umgebung vor einem Zug beleuchtet. */
     public static final DeferredBlock<LichtscheinBlock> LICHTSCHEIN =
@@ -93,6 +96,7 @@ public class Zuglichter {
                 ausgabe.accept(INNENLICHT.get());
                 ausgabe.accept(ZIELANZEIGE.get());
                 ausgabe.accept(ANKUNFTSTAFEL.get());
+                ausgabe.accept(ABFAHRTSTAFEL.get());
                 ausgabe.accept(WERKZEUG.get());
             })
             .build());
@@ -106,6 +110,7 @@ public class Zuglichter {
         ITEMS.registerSimpleBlockItem(INNENLICHT);
         ITEMS.registerSimpleBlockItem(ZIELANZEIGE);
         ITEMS.registerSimpleBlockItem(ANKUNFTSTAFEL);
+        ITEMS.registerSimpleBlockItem(ABFAHRTSTAFEL);
     }
 
     private static BlockBehaviour.Properties lampe(LampenArt art) {

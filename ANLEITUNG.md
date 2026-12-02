@@ -4,7 +4,7 @@
 1. **Java 21 (JDK)** installieren: https://adoptium.net (Temurin 21, bei der Installation "JAVA_HOME setzen" aktivieren)
 2. ZIP **vollständig entpacken**
 3. `BAUEN.bat` doppelklicken. Beim ersten Mal wird viel heruntergeladen, das kann mehrere Minuten dauern.
-4. `build/libs/zuglichter-1.5.5.jar` zusammen mit **Create** in den `mods`-Ordner legen.
+4. `build/libs/zuglichter-1.5.6.jar` zusammen mit **Create** in den `mods`-Ordner legen.
 
 Linux/macOS: `chmod +x gradlew && ./gradlew build`
 
@@ -77,6 +77,12 @@ Auswahl beginnt wieder beim Standard.
 
 Neuer Block: Innenbeleuchtung (Frontscheinwerfer + Glasscheibe, formlos). Am besten an die Wagendecke.
 Alle Sounds sind selbst erzeugt (tools_sounds.py).
+
+## Neu in 1.5.6
+- **Abfahrtstafel**: Rezept = Ankunftstafel + Uhr (formlos). Gleiche Einstellung wie die Ankunftstafel (Ziel = Bahnhofsname).
+  Wartende Bahnen zeigen "Einsteigen" in Grün, kommende "gleich" / "in 2 Min".
+- **Uhrzeit** oben rechts in beiden Tafeln (Minecraft-Tag: 6:00 Uhr = Sonnenaufgang).
+- Überschrift zeigt jetzt Titel und Bahnhofsname zusammen.
 
 ## Neu in 1.5.5
 

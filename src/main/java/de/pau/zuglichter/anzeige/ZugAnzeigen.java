@@ -50,7 +50,7 @@ public final class ZugAnzeigen {
                     StructureBlockInfo info = waggon.getContraption().getBlocks().get(localPos);
                     UUID id = id(info);
                     if (id != null && info.state().getBlock() instanceof TafelBlock)
-                        AnzeigeServer.oeffnen(spieler, id, List.of(), TafelBlock.STANDARD_INHALT);
+                        AnzeigeServer.oeffnen(spieler, id, List.of(), ((TafelBlock) info.state().getBlock()).standard());
                     else if (id != null)
                         AnzeigeServer.oeffnen(spieler, id, sammeln(ZugLichtSteuerung.alleWaggons(waggon)));
                 }
@@ -59,6 +59,7 @@ public final class ZugAnzeigen {
         };
         MovingInteractionBehaviour.REGISTRY.register(Zuglichter.ZIELANZEIGE.get(), verhalten);
         MovingInteractionBehaviour.REGISTRY.register(Zuglichter.ANKUNFTSTAFEL.get(), verhalten);
+        MovingInteractionBehaviour.REGISTRY.register(Zuglichter.ABFAHRTSTAFEL.get(), verhalten);
     }
 
     private ZugAnzeigen() {}

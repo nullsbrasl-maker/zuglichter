@@ -13,13 +13,23 @@ public class TafelBlock extends AnzeigeBlock {
     public static final Anzeige STANDARD_INHALT =
         new Anzeige("Ankunft", "", "", 0x1230C8, 0xFFFFFF, 0xFFA838, 4, Anzeige.NORMAL);
 
-    public TafelBlock(Properties properties) {
+    public static final Anzeige ABFAHRT_INHALT =
+        new Anzeige("Abfahrt", "", "", 0x1230C8, 0xFFFFFF, 0xFFA838, 4, Anzeige.NORMAL);
+
+    private final boolean abfahrt;
+
+    public TafelBlock(Properties properties, boolean abfahrt) {
         super(properties);
+        this.abfahrt = abfahrt;
+    }
+
+    public boolean istAbfahrt() {
+        return abfahrt;
     }
 
     @Override
     public Anzeige standard() {
-        return STANDARD_INHALT;
+        return abfahrt ? ABFAHRT_INHALT : STANDARD_INHALT;
     }
 
     @Override

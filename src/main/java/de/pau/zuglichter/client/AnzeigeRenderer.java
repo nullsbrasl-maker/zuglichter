@@ -36,7 +36,7 @@ public class AnzeigeRenderer implements BlockEntityRenderer<AnzeigeBlockEntity> 
     @Override
     public void render(AnzeigeBlockEntity tafel, float anteil, PoseStack pose, MultiBufferSource puffer,
                        int licht, int overlay) {
-        Anzeige anzeige = AnzeigeCache.hole(tafel.id(), this.tafel ? de.pau.zuglichter.anzeige.TafelBlock.STANDARD_INHALT : Anzeige.STANDARD);
+        Anzeige anzeige = AnzeigeCache.hole(tafel.id(), tafel.getBlockState().getBlock() instanceof AnzeigeBlock b ? b.standard() : Anzeige.STANDARD);
         Minecraft mc = Minecraft.getInstance();
         long zeit = mc.level == null ? 0 : mc.level.getGameTime();
 
@@ -71,10 +71,18 @@ public class AnzeigeRenderer implements BlockEntityRenderer<AnzeigeBlockEntity> 
             };
         if (this.tafel)
             AnkunftLayout.zeichnen(anzeige, AnkunftCache.liste(), AnkunftCache.sekundenSeitStand(), zeit,
+                tafel.getBlockState().getBlock() instanceof de.pau.zuglichter.anzeige.TafelBlock t && t.istAbfahrt(), uhrzeit(mc),
                 schrift::width, schrift::plainSubstrByWidth, maler);
         else
             AnzeigeLayout.zeichnen(anzeige, zeit, schrift::width, schrift::plainSubstrByWidth, maler);
         pose.popPose();
+    }
+
+    /** Minecraft-Tageszeit als Uhrzeit: Tick 0 ist 6:00 Uhr. */
+    private static String uhrzeit(Minecraft mc) {
+        long tag = mc.level == null ? 0 : mc.level.getDayTime() % 24000;
+        int minuten = (int) ((tag + 6000) % 24000 * 60 / 1000);
+        return String.format("%02d:%02d", minuten / 60 % 24, minuten % 60);
     }
 
     private static void ecke(VertexConsumer ecken, Matrix4f matrix, float x, float y, float z, int argb) {
