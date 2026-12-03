@@ -20,6 +20,7 @@
     "zuglichter:tram_tuer",
     "zuglichter:sbahn_tuer",
     "zuglichter:regio_tuer",
-    "zuglichter:dosto_tuer"
+    "zuglichter:dosto_tuer",
+    "zuglichter:dunkel_tuer"
   ]
 }

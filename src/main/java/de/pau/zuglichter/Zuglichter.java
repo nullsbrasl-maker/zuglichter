@@ -87,6 +87,9 @@ public class Zuglichter {
     public static final DeferredBlock<TuerBlock> DOSTO_TUER =
         BLOCKS.register("dosto_tuer", () -> new TuerBlock(TuerArt.SCHWENKEN, BlockBehaviour.Properties.of()
             .strength(1.5f).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredBlock<TuerBlock> DUNKEL_TUER =
+        BLOCKS.register("dunkel_tuer", () -> new TuerBlock(TuerArt.SCHIEBEN_EINSEITIG, BlockBehaviour.Properties.of()
+            .strength(1.5f).sound(SoundType.METAL).noOcclusion()));
     public static final DeferredBlock<AnzeigeBlock> ZIELANZEIGE =
         BLOCKS.register("zielanzeige", () -> new AnzeigeBlock(BlockBehaviour.Properties.of()
             .strength(0.8f).sound(SoundType.METAL).noOcclusion()));
@@ -138,6 +141,7 @@ public class Zuglichter {
                 ausgabe.accept(SBAHN_TUER.get());
                 ausgabe.accept(REGIO_TUER.get());
                 ausgabe.accept(DOSTO_TUER.get());
+                ausgabe.accept(DUNKEL_TUER.get());
                 ausgabe.accept(ZIELANZEIGE.get());
                 ausgabe.accept(ANKUNFTSTAFEL.get());
                 ausgabe.accept(ABFAHRTSTAFEL.get());
@@ -164,6 +168,7 @@ public class Zuglichter {
         ITEMS.registerSimpleBlockItem(SBAHN_TUER);
         ITEMS.registerSimpleBlockItem(REGIO_TUER);
         ITEMS.registerSimpleBlockItem(DOSTO_TUER);
+        ITEMS.registerSimpleBlockItem(DUNKEL_TUER);
         ITEMS.registerSimpleBlockItem(ZIELANZEIGE);
         ITEMS.registerSimpleBlockItem(ANKUNFTSTAFEL);
         ITEMS.registerSimpleBlockItem(ABFAHRTSTAFEL);

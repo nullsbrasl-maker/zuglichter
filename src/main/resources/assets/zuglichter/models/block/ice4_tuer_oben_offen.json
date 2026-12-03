@@ -1,27 +1,29 @@
 {
   "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "t": "zuglichter:block/dosto_tuer",
-    "particle": "zuglichter:block/dosto_tuer"
+    "t": "zuglichter:block/ice4_tuer_oben",
+    "e": "zuglichter:block/gehaeuse",
+    "particle": "zuglichter:block/gehaeuse"
   },
   "elements": [
     {
       "from": [
         0,
         0,
-        10
+        7
       ],
       "to": [
         4,
         16,
-        26
+        9
       ],
       "faces": {
         "up": {
-          "texture": "#t"
+          "texture": "#e"
         },
         "down": {
-          "texture": "#t"
+          "texture": "#e"
         },
         "north": {
           "texture": "#t"
@@ -30,10 +32,10 @@
           "texture": "#t"
         },
         "east": {
-          "texture": "#t"
+          "texture": "#e"
         },
         "west": {
-          "texture": "#t"
+          "texture": "#e"
         }
       }
     }

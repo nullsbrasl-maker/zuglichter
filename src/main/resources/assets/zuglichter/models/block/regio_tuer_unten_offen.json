@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "t": "zuglichter:block/regio_tuer_unten",
+    "e": "zuglichter:block/gehaeuse",
+    "particle": "zuglichter:block/gehaeuse"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        4,
+        16,
+        9
+      ],
+      "faces": {
+        "up": {
+          "texture": "#e"
+        },
+        "down": {
+          "texture": "#e"
+        },
+        "north": {
+          "texture": "#t"
+        },
+        "south": {
+          "texture": "#t"
+        },
+        "east": {
+          "texture": "#e"
+        },
+        "west": {
+          "texture": "#e"
+        }
+      }
+    }
+  ]
+}

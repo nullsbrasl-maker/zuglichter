@@ -1,27 +1,29 @@
 {
   "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "t": "zuglichter:block/sbahn_tuer",
-    "particle": "zuglichter:block/sbahn_tuer"
+    "t": "zuglichter:block/sbahn_tuer_oben",
+    "e": "zuglichter:block/gehaeuse",
+    "particle": "zuglichter:block/gehaeuse"
   },
   "elements": [
     {
       "from": [
         0,
         0,
-        6
+        7
       ],
       "to": [
         3,
         16,
-        10
+        9
       ],
       "faces": {
         "up": {
-          "texture": "#t"
+          "texture": "#e"
         },
         "down": {
-          "texture": "#t"
+          "texture": "#e"
         },
         "north": {
           "texture": "#t"
@@ -30,10 +32,10 @@
           "texture": "#t"
         },
         "east": {
-          "texture": "#t"
+          "texture": "#e"
         },
         "west": {
-          "texture": "#t"
+          "texture": "#e"
         }
       }
     },
@@ -41,19 +43,19 @@
       "from": [
         13,
         0,
-        6
+        7
       ],
       "to": [
         16,
         16,
-        10
+        9
       ],
       "faces": {
         "up": {
-          "texture": "#t"
+          "texture": "#e"
         },
         "down": {
-          "texture": "#t"
+          "texture": "#e"
         },
         "north": {
           "texture": "#t"
@@ -62,10 +64,10 @@
           "texture": "#t"
         },
         "east": {
-          "texture": "#t"
+          "texture": "#e"
         },
         "west": {
-          "texture": "#t"
+          "texture": "#e"
         }
       }
     }

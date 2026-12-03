@@ -1,35 +1,67 @@
 {
   "variants": {
-    "facing=north,open=false": {
-      "model": "zuglichter:block/sbahn_tuer_zu",
+    "facing=north,half=lower,open=false": {
+      "model": "zuglichter:block/sbahn_tuer_unten_zu",
       "y": 0
     },
-    "facing=north,open=true": {
-      "model": "zuglichter:block/sbahn_tuer_offen",
+    "facing=north,half=upper,open=false": {
+      "model": "zuglichter:block/sbahn_tuer_oben_zu",
       "y": 0
     },
-    "facing=east,open=false": {
-      "model": "zuglichter:block/sbahn_tuer_zu",
+    "facing=north,half=lower,open=true": {
+      "model": "zuglichter:block/sbahn_tuer_unten_offen",
+      "y": 0
+    },
+    "facing=north,half=upper,open=true": {
+      "model": "zuglichter:block/sbahn_tuer_oben_offen",
+      "y": 0
+    },
+    "facing=east,half=lower,open=false": {
+      "model": "zuglichter:block/sbahn_tuer_unten_zu",
       "y": 90
     },
-    "facing=east,open=true": {
-      "model": "zuglichter:block/sbahn_tuer_offen",
+    "facing=east,half=upper,open=false": {
+      "model": "zuglichter:block/sbahn_tuer_oben_zu",
       "y": 90
     },
-    "facing=south,open=false": {
-      "model": "zuglichter:block/sbahn_tuer_zu",
+    "facing=east,half=lower,open=true": {
+      "model": "zuglichter:block/sbahn_tuer_unten_offen",
+      "y": 90
+    },
+    "facing=east,half=upper,open=true": {
+      "model": "zuglichter:block/sbahn_tuer_oben_offen",
+      "y": 90
+    },
+    "facing=south,half=lower,open=false": {
+      "model": "zuglichter:block/sbahn_tuer_unten_zu",
       "y": 180
     },
-    "facing=south,open=true": {
-      "model": "zuglichter:block/sbahn_tuer_offen",
+    "facing=south,half=upper,open=false": {
+      "model": "zuglichter:block/sbahn_tuer_oben_zu",
       "y": 180
     },
-    "facing=west,open=false": {
-      "model": "zuglichter:block/sbahn_tuer_zu",
+    "facing=south,half=lower,open=true": {
+      "model": "zuglichter:block/sbahn_tuer_unten_offen",
+      "y": 180
+    },
+    "facing=south,half=upper,open=true": {
+      "model": "zuglichter:block/sbahn_tuer_oben_offen",
+      "y": 180
+    },
+    "facing=west,half=lower,open=false": {
+      "model": "zuglichter:block/sbahn_tuer_unten_zu",
       "y": 270
     },
-    "facing=west,open=true": {
-      "model": "zuglichter:block/sbahn_tuer_offen",
+    "facing=west,half=upper,open=false": {
+      "model": "zuglichter:block/sbahn_tuer_oben_zu",
+      "y": 270
+    },
+    "facing=west,half=lower,open=true": {
+      "model": "zuglichter:block/sbahn_tuer_unten_offen",
+      "y": 270
+    },
+    "facing=west,half=upper,open=true": {
+      "model": "zuglichter:block/sbahn_tuer_oben_offen",
       "y": 270
     }
   }

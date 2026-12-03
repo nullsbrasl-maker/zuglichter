@@ -158,5 +158,6 @@
   "meldung.zuglichter.tueren_auf": "Türen offen",
   "meldung.zuglichter.tueren_zu": "Türen zu",
   "meldung.zuglichter.auto_an": "Türautomatik AN (öffnet am Bahnhof)",
-  "meldung.zuglichter.auto_aus": "Türautomatik AUS"
+  "meldung.zuglichter.auto_aus": "Türautomatik AUS",
+  "block.zuglichter.dunkel_tuer": "Zugtür dunkel (Vorlage)"
 }

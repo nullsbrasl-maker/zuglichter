@@ -4,7 +4,7 @@
 1. **Java 21 (JDK)** installieren: https://adoptium.net (Temurin 21, bei der Installation "JAVA_HOME setzen" aktivieren)
 2. ZIP **vollständig entpacken**
 3. `BAUEN.bat` doppelklicken. Beim ersten Mal wird viel heruntergeladen, das kann mehrere Minuten dauern.
-4. `build/libs/zuglichter-1.5.8.jar` zusammen mit **Create** in den `mods`-Ordner legen.
+4. `build/libs/zuglichter-1.5.9.jar` zusammen mit **Create** in den `mods`-Ordner legen.
 
 Linux/macOS: `chmod +x gradlew && ./gradlew build`
 
@@ -78,6 +78,12 @@ Auswahl beginnt wieder beim Standard.
 Neuer Block: Innenbeleuchtung (Frontscheinwerfer + Glasscheibe, formlos). Am besten an die Wagendecke.
 Alle Sounds sind selbst erzeugt (tools_sounds.py).
 
+## Neu in 1.5.9: bessere Türen
+- Alle Türen sind jetzt **2 Blöcke hoch** (setzt man wie eine normale Tür, der obere Teil kommt automatisch).
+- **Echtes Fenster**: man sieht durch die Tür nach draußen. Fensterrahmen mit hellem Rand und farbigem Innenrand, Türknopf, Sockelleiste.
+- Neu: **Zugtür dunkel (Vorlage)** nach deinem Bild (dunkler Körper, helle Umrandung, blauer Fensterrand). Rezept: Eisentür + schwarzer Farbstoff.
+- Beim Test: Türen aus 1.5.8 bestehen nur aus einem Block und bekommen keine obere Hälfte; neu setzen.
+
 ## Neu in 1.5.8: Zugtüren
 | Block | Öffnung | Rezept (formlos) |
 |---|---|---|
@@ -86,7 +92,7 @@ Alle Sounds sind selbst erzeugt (tools_sounds.py).
 | S-Bahn-Tür | zwei Flügel gleiten auseinander | Eisentür + roter Farbstoff |
 | Regionalzug-Tür | ein Flügel gleitet zur Seite | Eisentür + blauer Farbstoff |
 | Pendeltür (Doppelstock) | Flügel schwingt nach außen | Eisentür + grüner Farbstoff |
-Die Tür ist 1 Block hoch und 1 Block breit (für hohe Türen zwei übereinander setzen).
+Die Tür ist seit 1.5.9 2 Blöcke hoch.
 Sie schaut so, wie du beim Setzen blickst. Rechtsklick öffnet/schließt. Offen kann man hindurchgehen, zu ist sie fest.
 - **X**: alle Türen des Zuges öffnen/schließen (Zug wählen wie bei den Lichtern).
 - **Türautomatik** (Standard AN): öffnet alle Türen, sobald der Zug an einem Bahnhof hält, und schließt sie beim Anfahren. **Y** schaltet sie für diesen Zug ab (gilt bis zum Neustart).
