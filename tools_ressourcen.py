@@ -138,7 +138,50 @@ w('data/zuglichter/loot_table/blocks/ice4_innen.json',{'type':'minecraft:block',
   'entries':[{'type':'minecraft:item','name':'zuglichter:ice4_innen'}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
 w('data/zuglichter/recipe/ice4_innen.json',{'type':'minecraft:crafting_shapeless','category':'redstone',
   'ingredients':[{'item':'zuglichter:innenlicht'},{'item':'minecraft:iron_ingot'}],'result':{'id':'zuglichter:ice4_innen','count':1}})
-w('data/minecraft/tags/block/mineable/pickaxe.json',{'values':['zuglichter:'+n for n in ['frontscheinwerfer','schlusslicht','wechsellicht','blinker','bremslicht','innenlicht','zielanzeige','ankunftstafel','abfahrtstafel','ice4_front','ice4_schluss','ice4_wechsel','ice4_innen','br146_front','br146_schluss','br146_wechsel']]})
+
+# ---- Tueren
+def _tuertex(name,body,streifen):
+    os.makedirs(f'{R}/assets/zuglichter/textures/block',exist_ok=True)
+    im=Image.new('RGBA',(16,16))
+    for x in range(16):
+        for y in range(16):
+            c=body
+            if x in (0,15): c=tuple(max(0,v-40) for v in body)
+            if 2<=x<=13 and 2<=y<=9:
+                c=(38+y*3,56+y*4,76+y*4)
+                if x in (2,13) or y in (2,9): c=(24,30,40)
+            if y in (12,13): c=streifen
+            if x in (13,14) and 11<=y<=12: c=(70,200,90)
+            im.putpixel((x,y),c+(255,))
+    im.save(f'{R}/assets/zuglichter/textures/block/{name}.png')
+def _tuer(k,farbe,streifen,art):
+    _tuertex(f'{k}_tuer',farbe,streifen)
+    def modell(offen):
+        if not offen: el=[([0,0,6],[16,16,10])]
+        elif art=='SCHIEBEN_EINSEITIG': el=[([0,0,6],[4,16,10])]
+        elif art=='SCHIEBEN_BEIDSEITIG': el=[([0,0,6],[3,16,10]),([13,0,6],[16,16,10])]
+        else: el=[([0,0,10],[4,16,26])]
+        w(f'assets/zuglichter/models/block/{k}_tuer_{"offen" if offen else "zu"}.json',{'parent':'minecraft:block/block',
+          'textures':{'t':f'zuglichter:block/{k}_tuer','particle':f'zuglichter:block/{k}_tuer'},
+          'elements':[box(a,b,'t') for a,b in el]})
+    modell(False); modell(True)
+    w(f'assets/zuglichter/blockstates/{k}_tuer.json',{'variants':{f'facing={n},open={str(o).lower()}':
+      {'model':f'zuglichter:block/{k}_tuer_'+('offen' if o else 'zu'),'y':y}
+      for n,y in [('north',0),('east',90),('south',180),('west',270)] for o in (False,True)}})
+    w(f'assets/zuglichter/models/item/{k}_tuer.json',{'parent':f'zuglichter:block/{k}_tuer_zu'})
+    w(f'data/zuglichter/loot_table/blocks/{k}_tuer.json',{'type':'minecraft:block','pools':[{'rolls':1,
+      'entries':[{'type':'minecraft:item','name':f'zuglichter:{k}_tuer'}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
+_tuer('ice4',(226, 228, 232),(200, 30, 40),'SCHIEBEN_EINSEITIG')
+w('data/zuglichter/recipe/ice4_tuer.json',{'type':'minecraft:crafting_shapeless','category':'redstone','ingredients':[{'item':'minecraft:iron_door'},{'item':'minecraft:white_dye'}],'result':{'id':'zuglichter:ice4_tuer','count':1}})
+_tuer('tram',(205, 170, 40),(60, 60, 66),'SCHIEBEN_BEIDSEITIG')
+w('data/zuglichter/recipe/tram_tuer.json',{'type':'minecraft:crafting_shapeless','category':'redstone','ingredients':[{'item':'minecraft:iron_door'},{'item':'minecraft:yellow_dye'}],'result':{'id':'zuglichter:tram_tuer','count':1}})
+_tuer('sbahn',(170, 40, 40),(230, 230, 230),'SCHIEBEN_BEIDSEITIG')
+w('data/zuglichter/recipe/sbahn_tuer.json',{'type':'minecraft:crafting_shapeless','category':'redstone','ingredients':[{'item':'minecraft:iron_door'},{'item':'minecraft:red_dye'}],'result':{'id':'zuglichter:sbahn_tuer','count':1}})
+_tuer('regio',(225, 225, 230),(30, 70, 170),'SCHIEBEN_EINSEITIG')
+w('data/zuglichter/recipe/regio_tuer.json',{'type':'minecraft:crafting_shapeless','category':'redstone','ingredients':[{'item':'minecraft:iron_door'},{'item':'minecraft:blue_dye'}],'result':{'id':'zuglichter:regio_tuer','count':1}})
+_tuer('dosto',(50, 110, 70),(220, 220, 220),'SCHWENKEN')
+w('data/zuglichter/recipe/dosto_tuer.json',{'type':'minecraft:crafting_shapeless','category':'redstone','ingredients':[{'item':'minecraft:iron_door'},{'item':'minecraft:green_dye'}],'result':{'id':'zuglichter:dosto_tuer','count':1}})
+w('data/minecraft/tags/block/mineable/pickaxe.json',{'values':['zuglichter:'+n for n in ['frontscheinwerfer','schlusslicht','wechsellicht','blinker','bremslicht','innenlicht','zielanzeige','ankunftstafel','abfahrtstafel','ice4_front','ice4_schluss','ice4_wechsel','ice4_innen','br146_front','br146_schluss','br146_wechsel','ice4_tuer','tram_tuer','sbahn_tuer','regio_tuer','dosto_tuer']]})
 def rezept(name,pattern,key,n):
     w(f'data/zuglichter/recipe/{name}.json',{'type':'minecraft:crafting_shaped','category':'redstone','pattern':pattern,
       'key':{k:{'item':v} for k,v in key.items()},'result':{'id':'zuglichter:'+name,'count':n}})
@@ -210,5 +253,6 @@ de.update({'key.categories.zuglichter_kamera': 'Zuglichter: Free Cam', 'key.zugl
 de.update({'block.zuglichter.zielanzeige': 'Zielanzeige', 'item.zuglichter.anzeigen_werkzeug': 'Anzeigen-Werkzeug', 'meldung.zuglichter.keine_anzeige': 'Dieser Zug hat keine Zielanzeige.', 'meldung.zuglichter.kamera_an': 'Free Cam AN: Pfeile = Kamera, WASD = Figur, , = Punkt, . = Fahrt, O = Zug anvisieren', 'meldung.zuglichter.punkt': 'Kamerapunkt %s gesetzt', 'meldung.zuglichter.punkte_voll': 'Maximal 30 Kamerapunkte.', 'meldung.zuglichter.zu_wenig_punkte': 'Setz zuerst mindestens 2 Kamerapunkte.', 'meldung.zuglichter.fahrt_stopp': 'Kamerafahrt angehalten', 'meldung.zuglichter.punkte_geloescht': 'Kamerapunkte gelöscht', 'meldung.zuglichter.zielen_an': 'Kamera schaut dem Zug nach', 'meldung.zuglichter.zielen_aus': 'Anvisieren AUS', 'key.zuglichter.cam_punkt': 'Kamerapunkt setzen', 'key.zuglichter.cam_fahrt': 'Kamerafahrt starten/stoppen', 'key.zuglichter.cam_loeschen': 'Kamerapunkte löschen', 'key.zuglichter.cam_zielen': 'Zug anvisieren', 'menue.zuglichter.anzeigen': 'Zielanzeigen bearbeiten', 'editor.zuglichter.titel': 'ANZEIGEN-EDITOR', 'editor.zuglichter.linie': 'Linie', 'editor.zuglichter.ziel': 'Ziel', 'editor.zuglichter.zusatz': 'Zusatzzeile (z. B. über Hbf)', 'editor.zuglichter.hex': 'Farbcode', 'editor.zuglichter.kasten': 'Linienfarbe', 'editor.zuglichter.nummer': 'Nummer', 'editor.zuglichter.schrift': 'Zielschrift', 'editor.zuglichter.breite': 'Breite (Blöcke)', 'editor.zuglichter.effekt': 'Effekt', 'editor.zuglichter.effekt.0': 'Normal', 'editor.zuglichter.effekt.1': 'Blinken', 'editor.zuglichter.effekt.2': 'Wechsel', 'editor.zuglichter.schnelltext': 'Schnelltext ▶', 'editor.zuglichter.laden': 'Vorlage laden (%s)', 'editor.zuglichter.merken': 'Als Vorlage', 'editor.zuglichter.weg': 'Löschen', 'editor.zuglichter.gemerkt': 'Vorlage gespeichert', 'editor.zuglichter.fehler': 'Speichern fehlgeschlagen', 'editor.zuglichter.ganzer_zug': 'Ganzer Zug (%s)', 'editor.zuglichter.speichern': 'Speichern', 'editor.zuglichter.abbrechen': 'Abbrechen', 'farbe.zuglichter.blau': 'Blau', 'farbe.zuglichter.hellblau': 'Hellblau', 'farbe.zuglichter.rot': 'Rot', 'farbe.zuglichter.gruen': 'Grün', 'farbe.zuglichter.gelb': 'Gelb', 'farbe.zuglichter.orange': 'Orange', 'farbe.zuglichter.violett': 'Violett', 'farbe.zuglichter.pink': 'Pink', 'farbe.zuglichter.braun': 'Braun', 'farbe.zuglichter.grau': 'Grau', 'farbe.zuglichter.schwarz': 'Schwarz', 'farbe.zuglichter.weiss': 'Weiß', 'farbe.zuglichter.led': 'LED-Orange', 'farbe.zuglichter.eigene': 'Eigene'})
 de.update({'block.zuglichter.ankunftstafel':'Ankunftstafel','block.zuglichter.abfahrtstafel':'Abfahrtstafel','meldung.zuglichter.naechster_halt':'Nächster Halt: %s'})
 de.update({'block.zuglichter.ice4_front': 'ICE 4 Frontlicht (BR 412)', 'block.zuglichter.ice4_schluss': 'ICE 4 Schlusslicht (BR 412)', 'block.zuglichter.ice4_wechsel': 'ICE 4 Wechsellicht (BR 412)', 'block.zuglichter.ice4_innen': 'ICE 4 Innenleiste (BR 412)', 'block.zuglichter.br146_front': 'BR 146 Frontlicht', 'block.zuglichter.br146_schluss': 'BR 146 Schlusslicht', 'block.zuglichter.br146_wechsel': 'BR 146 Wechsellicht'})
+de.update({'block.zuglichter.ice4_tuer': 'ICE 4 Tür (BR 412)', 'block.zuglichter.tram_tuer': 'Straßenbahn-Tür', 'block.zuglichter.sbahn_tuer': 'S-Bahn-Tür', 'block.zuglichter.regio_tuer': 'Regionalzug-Tür', 'block.zuglichter.dosto_tuer': 'Pendeltür (Doppelstock)', 'key.zuglichter.tueren': 'Türen öffnen/schließen', 'key.zuglichter.tuer_auto': 'Türautomatik an/aus', 'meldung.zuglichter.keine_tueren': 'Dieser Zug hat keine Zugtüren.', 'meldung.zuglichter.tueren_auf': 'Türen offen', 'meldung.zuglichter.tueren_zu': 'Türen zu', 'meldung.zuglichter.auto_an': 'Türautomatik AN (öffnet am Bahnhof)', 'meldung.zuglichter.auto_aus': 'Türautomatik AUS'})
 w('assets/zuglichter/lang/de_de.json',de)
 w('assets/zuglichter/lang/en_us.json',de)

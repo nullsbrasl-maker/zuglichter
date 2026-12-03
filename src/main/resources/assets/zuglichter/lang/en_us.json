@@ -146,5 +146,17 @@
   "block.zuglichter.ice4_innen": "ICE 4 Innenleiste (BR 412)",
   "block.zuglichter.br146_front": "BR 146 Frontlicht",
   "block.zuglichter.br146_schluss": "BR 146 Schlusslicht",
-  "block.zuglichter.br146_wechsel": "BR 146 Wechsellicht"
+  "block.zuglichter.br146_wechsel": "BR 146 Wechsellicht",
+  "block.zuglichter.ice4_tuer": "ICE 4 Tür (BR 412)",
+  "block.zuglichter.tram_tuer": "Straßenbahn-Tür",
+  "block.zuglichter.sbahn_tuer": "S-Bahn-Tür",
+  "block.zuglichter.regio_tuer": "Regionalzug-Tür",
+  "block.zuglichter.dosto_tuer": "Pendeltür (Doppelstock)",
+  "key.zuglichter.tueren": "Türen öffnen/schließen",
+  "key.zuglichter.tuer_auto": "Türautomatik an/aus",
+  "meldung.zuglichter.keine_tueren": "Dieser Zug hat keine Zugtüren.",
+  "meldung.zuglichter.tueren_auf": "Türen offen",
+  "meldung.zuglichter.tueren_zu": "Türen zu",
+  "meldung.zuglichter.auto_an": "Türautomatik AN (öffnet am Bahnhof)",
+  "meldung.zuglichter.auto_aus": "Türautomatik AUS"
 }

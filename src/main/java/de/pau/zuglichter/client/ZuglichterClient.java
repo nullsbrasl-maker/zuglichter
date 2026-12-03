@@ -45,6 +45,8 @@ public class ZuglichterClient {
         zug("innenlicht", GLFW.GLFW_KEY_I, Aktion.INNENLICHT);
         zug("abfahrt", GLFW.GLFW_KEY_R, Aktion.ABFAHRT);
         zug("menue", GLFW.GLFW_KEY_U, Aktion.MENUE);
+        zug("tueren", GLFW.GLFW_KEY_X, Aktion.TUEREN);
+        zug("tuer_auto", GLFW.GLFW_KEY_Y, Aktion.TUER_AUTO);
     }
 
     private static final KeyMapping KAMERA = taste("kamera", GLFW.GLFW_KEY_K);

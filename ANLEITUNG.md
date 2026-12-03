@@ -4,7 +4,7 @@
 1. **Java 21 (JDK)** installieren: https://adoptium.net (Temurin 21, bei der Installation "JAVA_HOME setzen" aktivieren)
 2. ZIP **vollständig entpacken**
 3. `BAUEN.bat` doppelklicken. Beim ersten Mal wird viel heruntergeladen, das kann mehrere Minuten dauern.
-4. `build/libs/zuglichter-1.5.7.jar` zusammen mit **Create** in den `mods`-Ordner legen.
+4. `build/libs/zuglichter-1.5.8.jar` zusammen mit **Create** in den `mods`-Ordner legen.
 
 Linux/macOS: `chmod +x gradlew && ./gradlew build`
 
@@ -77,6 +77,25 @@ Auswahl beginnt wieder beim Standard.
 
 Neuer Block: Innenbeleuchtung (Frontscheinwerfer + Glasscheibe, formlos). Am besten an die Wagendecke.
 Alle Sounds sind selbst erzeugt (tools_sounds.py).
+
+## Neu in 1.5.8: Zugtüren
+| Block | Öffnung | Rezept (formlos) |
+|---|---|---|
+| ICE 4 Tür (BR 412) | ein Flügel gleitet zur Seite | Eisentür + weißer Farbstoff |
+| Straßenbahn-Tür | zwei Flügel gleiten auseinander | Eisentür + gelber Farbstoff |
+| S-Bahn-Tür | zwei Flügel gleiten auseinander | Eisentür + roter Farbstoff |
+| Regionalzug-Tür | ein Flügel gleitet zur Seite | Eisentür + blauer Farbstoff |
+| Pendeltür (Doppelstock) | Flügel schwingt nach außen | Eisentür + grüner Farbstoff |
+Die Tür ist 1 Block hoch und 1 Block breit (für hohe Türen zwei übereinander setzen).
+Sie schaut so, wie du beim Setzen blickst. Rechtsklick öffnet/schließt. Offen kann man hindurchgehen, zu ist sie fest.
+- **X**: alle Türen des Zuges öffnen/schließen (Zug wählen wie bei den Lichtern).
+- **Türautomatik** (Standard AN): öffnet alle Türen, sobald der Zug an einem Bahnhof hält, und schließt sie beim Anfahren. **Y** schaltet sie für diesen Zug ab (gilt bis zum Neustart).
+- Die Automatik öffnet beide Seiten, nicht nur die Bahnsteigseite.
+- Mit Super Glue am Zug befestigen.
+
+### Test-Checkliste (1.5.8)
+- Tür im Zug: öffnet X sie, kann man durchlaufen, schließt sie wieder?
+- Öffnen die Türen beim Halt am Bahnhof und schließen beim Losfahren?
 
 ## Neu in 1.5.7: Lichtsätze ICE 4 und BR 146
 Gleiche Funktion wie die Standard-Lampen (Licht-Taste, Lichtgruß, Wechsellicht, Innenlicht), nur anderes Aussehen.

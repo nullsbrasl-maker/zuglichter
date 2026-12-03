@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,open=false": {
+      "model": "zuglichter:block/tram_tuer_zu",
+      "y": 0
+    },
+    "facing=north,open=true": {
+      "model": "zuglichter:block/tram_tuer_offen",
+      "y": 0
+    },
+    "facing=east,open=false": {
+      "model": "zuglichter:block/tram_tuer_zu",
+      "y": 90
+    },
+    "facing=east,open=true": {
+      "model": "zuglichter:block/tram_tuer_offen",
+      "y": 90
+    },
+    "facing=south,open=false": {
+      "model": "zuglichter:block/tram_tuer_zu",
+      "y": 180
+    },
+    "facing=south,open=true": {
+      "model": "zuglichter:block/tram_tuer_offen",
+      "y": 180
+    },
+    "facing=west,open=false": {
+      "model": "zuglichter:block/tram_tuer_zu",
+      "y": 270
+    },
+    "facing=west,open=true": {
+      "model": "zuglichter:block/tram_tuer_offen",
+      "y": 270
+    }
+  }
+}

@@ -1,6 +1,9 @@
 package de.pau.zuglichter;
 
 import de.pau.zuglichter.anzeige.AnkunftServer;
+import de.pau.zuglichter.tuer.TuerArt;
+import de.pau.zuglichter.tuer.TuerBlock;
+import de.pau.zuglichter.tuer.ZugTueren;
 import de.pau.zuglichter.anzeige.TafelBlock;
 import de.pau.zuglichter.anzeige.TafelBlockEntity;
 import de.pau.zuglichter.anzeige.AnzeigeBlock;
@@ -69,6 +72,21 @@ public class Zuglichter {
         BLOCKS.register("br146_wechsel", () -> new WechsellichtBlock(lampe(LampenArt.WECHSEL)));
     public static final DeferredBlock<LampenBlock> ICE4_INNEN =
         BLOCKS.register("ice4_innen", () -> new LampenBlock(LampenArt.INNEN, lampe(LampenArt.INNEN)));
+    public static final DeferredBlock<TuerBlock> ICE4_TUER =
+        BLOCKS.register("ice4_tuer", () -> new TuerBlock(TuerArt.SCHIEBEN_EINSEITIG, BlockBehaviour.Properties.of()
+            .strength(1.5f).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredBlock<TuerBlock> TRAM_TUER =
+        BLOCKS.register("tram_tuer", () -> new TuerBlock(TuerArt.SCHIEBEN_BEIDSEITIG, BlockBehaviour.Properties.of()
+            .strength(1.5f).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredBlock<TuerBlock> SBAHN_TUER =
+        BLOCKS.register("sbahn_tuer", () -> new TuerBlock(TuerArt.SCHIEBEN_BEIDSEITIG, BlockBehaviour.Properties.of()
+            .strength(1.5f).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredBlock<TuerBlock> REGIO_TUER =
+        BLOCKS.register("regio_tuer", () -> new TuerBlock(TuerArt.SCHIEBEN_EINSEITIG, BlockBehaviour.Properties.of()
+            .strength(1.5f).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredBlock<TuerBlock> DOSTO_TUER =
+        BLOCKS.register("dosto_tuer", () -> new TuerBlock(TuerArt.SCHWENKEN, BlockBehaviour.Properties.of()
+            .strength(1.5f).sound(SoundType.METAL).noOcclusion()));
     public static final DeferredBlock<AnzeigeBlock> ZIELANZEIGE =
         BLOCKS.register("zielanzeige", () -> new AnzeigeBlock(BlockBehaviour.Properties.of()
             .strength(0.8f).sound(SoundType.METAL).noOcclusion()));
@@ -115,6 +133,11 @@ public class Zuglichter {
                 ausgabe.accept(BR146_SCHLUSS.get());
                 ausgabe.accept(BR146_WECHSEL.get());
                 ausgabe.accept(ICE4_INNEN.get());
+                ausgabe.accept(ICE4_TUER.get());
+                ausgabe.accept(TRAM_TUER.get());
+                ausgabe.accept(SBAHN_TUER.get());
+                ausgabe.accept(REGIO_TUER.get());
+                ausgabe.accept(DOSTO_TUER.get());
                 ausgabe.accept(ZIELANZEIGE.get());
                 ausgabe.accept(ANKUNFTSTAFEL.get());
                 ausgabe.accept(ABFAHRTSTAFEL.get());
@@ -136,6 +159,11 @@ public class Zuglichter {
         ITEMS.registerSimpleBlockItem(BR146_SCHLUSS);
         ITEMS.registerSimpleBlockItem(BR146_WECHSEL);
         ITEMS.registerSimpleBlockItem(ICE4_INNEN);
+        ITEMS.registerSimpleBlockItem(ICE4_TUER);
+        ITEMS.registerSimpleBlockItem(TRAM_TUER);
+        ITEMS.registerSimpleBlockItem(SBAHN_TUER);
+        ITEMS.registerSimpleBlockItem(REGIO_TUER);
+        ITEMS.registerSimpleBlockItem(DOSTO_TUER);
         ITEMS.registerSimpleBlockItem(ZIELANZEIGE);
         ITEMS.registerSimpleBlockItem(ANKUNFTSTAFEL);
         ITEMS.registerSimpleBlockItem(ABFAHRTSTAFEL);
@@ -165,7 +193,9 @@ public class Zuglichter {
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, e -> {
             AnzeigeServer.vergessen();
             AnkunftServer.vergessen();
+            ZugTueren.vergessen();
         });
+        NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> ZugTueren.tick(e.getServer()));
         NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, e -> AnkunftServer.tick(e.getServer()));
         ZugSounds.SOUNDS.register(modBus);
         modBus.addListener(RegisterPayloadHandlersEvent.class, Pakete::registrieren);

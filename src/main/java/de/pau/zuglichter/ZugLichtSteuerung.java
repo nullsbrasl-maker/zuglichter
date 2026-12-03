@@ -10,6 +10,7 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 
 import de.pau.zuglichter.anzeige.AnzeigeServer;
+import de.pau.zuglichter.tuer.ZugTueren;
 import de.pau.zuglichter.anzeige.ZugAnzeigen;
 
 import com.simibubi.create.Create;
@@ -110,6 +111,19 @@ public final class ZugLichtSteuerung {
                 melden(spieler, "meldung.zuglichter.keine_anzeige");
             else
                 AnzeigeServer.oeffnen(spieler, anzeigen.get(0), anzeigen);
+            return;
+        }
+        if (aktion == Aktion.TUEREN) {
+            int n = ZugTueren.umschalten(alleWaggons(ziel));
+            melden(spieler, n == 0 ? "meldung.zuglichter.keine_tueren"
+                : n > 0 ? "meldung.zuglichter.tueren_auf" : "meldung.zuglichter.tueren_zu");
+            return;
+        }
+        if (aktion == Aktion.TUER_AUTO) {
+            if (!ZugTueren.hatTueren(alleWaggons(ziel)))
+                melden(spieler, "meldung.zuglichter.keine_tueren");
+            else
+                melden(spieler, ZugTueren.autoUmschalten(ziel) ? "meldung.zuglichter.auto_an" : "meldung.zuglichter.auto_aus");
             return;
         }
         if (aktion == Aktion.ABFAHRT) {

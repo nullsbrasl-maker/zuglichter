@@ -15,6 +15,11 @@
     "zuglichter:ice4_innen",
     "zuglichter:br146_front",
     "zuglichter:br146_schluss",
-    "zuglichter:br146_wechsel"
+    "zuglichter:br146_wechsel",
+    "zuglichter:ice4_tuer",
+    "zuglichter:tram_tuer",
+    "zuglichter:sbahn_tuer",
+    "zuglichter:regio_tuer",
+    "zuglichter:dosto_tuer"
   ]
 }
