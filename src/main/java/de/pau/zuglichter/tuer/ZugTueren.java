@@ -33,6 +33,10 @@ public final class ZugTueren {
     /** Zuege, bei denen die Automatik ausgeschaltet wurde (bis zum Neustart). */
     private static final Set<UUID> AUTO_AUS = new HashSet<>();
 
+    private record Animation(AbstractContraptionEntity entity, BlockPos pos) {}
+
+    private static final List<Animation> ANIMATIONEN = new ArrayList<>();
+
     private static List<BlockPos> tueren(AbstractContraptionEntity entity) {
         Contraption contraption = entity.getContraption();
         if (contraption == null)
@@ -68,6 +72,9 @@ public final class ZugTueren {
                     continue;
                 BlockState neu = info.state().setValue(TuerBlock.OFFEN, offen);
                 waggon.setBlock(pos, new StructureBlockInfo(info.pos(), neu, info.nbt()));
+                Animation anim = new Animation(waggon, pos);
+                if (!ANIMATIONEN.contains(anim))
+                    ANIMATIONEN.add(anim);
                 hier++;
             }
             if (hier > 0)
@@ -118,7 +125,26 @@ public final class ZugTueren {
     }
 
     /** Oeffnet beim Halt am Bahnhof und schliesst beim Anfahren. */
+    private static void animieren() {
+        for (java.util.Iterator<Animation> it = ANIMATIONEN.iterator(); it.hasNext(); ) {
+            Animation a = it.next();
+            Contraption contraption = a.entity().isAlive() ? a.entity().getContraption() : null;
+            StructureBlockInfo info = contraption == null ? null : contraption.getBlocks().get(a.pos());
+            if (info == null || !(info.state().getBlock() instanceof TuerBlock)) {
+                it.remove();
+                continue;
+            }
+            BlockState neu = TuerBlock.schritt(info.state());
+            if (neu != info.state())
+                a.entity().setBlock(a.pos(), new StructureBlockInfo(info.pos(), neu, info.nbt()));
+            if (neu.getValue(TuerBlock.STUFE) == TuerBlock.ziel(neu))
+                it.remove();
+        }
+    }
+
     public static void tick(MinecraftServer server) {
+        if (server.getTickCount() % TuerBlock.SCHRITT_TICKS == 0)
+            animieren();
         if (server.getTickCount() % 10 != 0)
             return;
         for (Train zug : Create.RAILWAYS.trains.values()) {
@@ -151,6 +177,7 @@ public final class ZugTueren {
 
     public static void vergessen() {
         HALT.clear();
+        ANIMATIONEN.clear();
     }
 
     private ZugTueren() {}

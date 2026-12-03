@@ -1,67 +1,323 @@
 {
   "variants": {
-    "facing=north,half=lower,open=false": {
-      "model": "zuglichter:block/regio_tuer_unten_zu",
+    "facing=north,half=lower,open=false,stufe=0": {
+      "model": "zuglichter:block/regio_tuer_unten_0",
       "y": 0
     },
-    "facing=north,half=upper,open=false": {
-      "model": "zuglichter:block/regio_tuer_oben_zu",
+    "facing=north,half=upper,open=false,stufe=0": {
+      "model": "zuglichter:block/regio_tuer_oben_0",
       "y": 0
     },
-    "facing=north,half=lower,open=true": {
-      "model": "zuglichter:block/regio_tuer_unten_offen",
+    "facing=north,half=lower,open=false,stufe=1": {
+      "model": "zuglichter:block/regio_tuer_unten_1",
       "y": 0
     },
-    "facing=north,half=upper,open=true": {
-      "model": "zuglichter:block/regio_tuer_oben_offen",
+    "facing=north,half=upper,open=false,stufe=1": {
+      "model": "zuglichter:block/regio_tuer_oben_1",
       "y": 0
     },
-    "facing=east,half=lower,open=false": {
-      "model": "zuglichter:block/regio_tuer_unten_zu",
+    "facing=north,half=lower,open=false,stufe=2": {
+      "model": "zuglichter:block/regio_tuer_unten_2",
+      "y": 0
+    },
+    "facing=north,half=upper,open=false,stufe=2": {
+      "model": "zuglichter:block/regio_tuer_oben_2",
+      "y": 0
+    },
+    "facing=north,half=lower,open=false,stufe=3": {
+      "model": "zuglichter:block/regio_tuer_unten_3",
+      "y": 0
+    },
+    "facing=north,half=upper,open=false,stufe=3": {
+      "model": "zuglichter:block/regio_tuer_oben_3",
+      "y": 0
+    },
+    "facing=north,half=lower,open=false,stufe=4": {
+      "model": "zuglichter:block/regio_tuer_unten_4",
+      "y": 0
+    },
+    "facing=north,half=upper,open=false,stufe=4": {
+      "model": "zuglichter:block/regio_tuer_oben_4",
+      "y": 0
+    },
+    "facing=north,half=lower,open=true,stufe=0": {
+      "model": "zuglichter:block/regio_tuer_unten_0",
+      "y": 0
+    },
+    "facing=north,half=upper,open=true,stufe=0": {
+      "model": "zuglichter:block/regio_tuer_oben_0",
+      "y": 0
+    },
+    "facing=north,half=lower,open=true,stufe=1": {
+      "model": "zuglichter:block/regio_tuer_unten_1",
+      "y": 0
+    },
+    "facing=north,half=upper,open=true,stufe=1": {
+      "model": "zuglichter:block/regio_tuer_oben_1",
+      "y": 0
+    },
+    "facing=north,half=lower,open=true,stufe=2": {
+      "model": "zuglichter:block/regio_tuer_unten_2",
+      "y": 0
+    },
+    "facing=north,half=upper,open=true,stufe=2": {
+      "model": "zuglichter:block/regio_tuer_oben_2",
+      "y": 0
+    },
+    "facing=north,half=lower,open=true,stufe=3": {
+      "model": "zuglichter:block/regio_tuer_unten_3",
+      "y": 0
+    },
+    "facing=north,half=upper,open=true,stufe=3": {
+      "model": "zuglichter:block/regio_tuer_oben_3",
+      "y": 0
+    },
+    "facing=north,half=lower,open=true,stufe=4": {
+      "model": "zuglichter:block/regio_tuer_unten_4",
+      "y": 0
+    },
+    "facing=north,half=upper,open=true,stufe=4": {
+      "model": "zuglichter:block/regio_tuer_oben_4",
+      "y": 0
+    },
+    "facing=east,half=lower,open=false,stufe=0": {
+      "model": "zuglichter:block/regio_tuer_unten_0",
       "y": 90
     },
-    "facing=east,half=upper,open=false": {
-      "model": "zuglichter:block/regio_tuer_oben_zu",
+    "facing=east,half=upper,open=false,stufe=0": {
+      "model": "zuglichter:block/regio_tuer_oben_0",
       "y": 90
     },
-    "facing=east,half=lower,open=true": {
-      "model": "zuglichter:block/regio_tuer_unten_offen",
+    "facing=east,half=lower,open=false,stufe=1": {
+      "model": "zuglichter:block/regio_tuer_unten_1",
       "y": 90
     },
-    "facing=east,half=upper,open=true": {
-      "model": "zuglichter:block/regio_tuer_oben_offen",
+    "facing=east,half=upper,open=false,stufe=1": {
+      "model": "zuglichter:block/regio_tuer_oben_1",
       "y": 90
     },
-    "facing=south,half=lower,open=false": {
-      "model": "zuglichter:block/regio_tuer_unten_zu",
+    "facing=east,half=lower,open=false,stufe=2": {
+      "model": "zuglichter:block/regio_tuer_unten_2",
+      "y": 90
+    },
+    "facing=east,half=upper,open=false,stufe=2": {
+      "model": "zuglichter:block/regio_tuer_oben_2",
+      "y": 90
+    },
+    "facing=east,half=lower,open=false,stufe=3": {
+      "model": "zuglichter:block/regio_tuer_unten_3",
+      "y": 90
+    },
+    "facing=east,half=upper,open=false,stufe=3": {
+      "model": "zuglichter:block/regio_tuer_oben_3",
+      "y": 90
+    },
+    "facing=east,half=lower,open=false,stufe=4": {
+      "model": "zuglichter:block/regio_tuer_unten_4",
+      "y": 90
+    },
+    "facing=east,half=upper,open=false,stufe=4": {
+      "model": "zuglichter:block/regio_tuer_oben_4",
+      "y": 90
+    },
+    "facing=east,half=lower,open=true,stufe=0": {
+      "model": "zuglichter:block/regio_tuer_unten_0",
+      "y": 90
+    },
+    "facing=east,half=upper,open=true,stufe=0": {
+      "model": "zuglichter:block/regio_tuer_oben_0",
+      "y": 90
+    },
+    "facing=east,half=lower,open=true,stufe=1": {
+      "model": "zuglichter:block/regio_tuer_unten_1",
+      "y": 90
+    },
+    "facing=east,half=upper,open=true,stufe=1": {
+      "model": "zuglichter:block/regio_tuer_oben_1",
+      "y": 90
+    },
+    "facing=east,half=lower,open=true,stufe=2": {
+      "model": "zuglichter:block/regio_tuer_unten_2",
+      "y": 90
+    },
+    "facing=east,half=upper,open=true,stufe=2": {
+      "model": "zuglichter:block/regio_tuer_oben_2",
+      "y": 90
+    },
+    "facing=east,half=lower,open=true,stufe=3": {
+      "model": "zuglichter:block/regio_tuer_unten_3",
+      "y": 90
+    },
+    "facing=east,half=upper,open=true,stufe=3": {
+      "model": "zuglichter:block/regio_tuer_oben_3",
+      "y": 90
+    },
+    "facing=east,half=lower,open=true,stufe=4": {
+      "model": "zuglichter:block/regio_tuer_unten_4",
+      "y": 90
+    },
+    "facing=east,half=upper,open=true,stufe=4": {
+      "model": "zuglichter:block/regio_tuer_oben_4",
+      "y": 90
+    },
+    "facing=south,half=lower,open=false,stufe=0": {
+      "model": "zuglichter:block/regio_tuer_unten_0",
       "y": 180
     },
-    "facing=south,half=upper,open=false": {
-      "model": "zuglichter:block/regio_tuer_oben_zu",
+    "facing=south,half=upper,open=false,stufe=0": {
+      "model": "zuglichter:block/regio_tuer_oben_0",
       "y": 180
     },
-    "facing=south,half=lower,open=true": {
-      "model": "zuglichter:block/regio_tuer_unten_offen",
+    "facing=south,half=lower,open=false,stufe=1": {
+      "model": "zuglichter:block/regio_tuer_unten_1",
       "y": 180
     },
-    "facing=south,half=upper,open=true": {
-      "model": "zuglichter:block/regio_tuer_oben_offen",
+    "facing=south,half=upper,open=false,stufe=1": {
+      "model": "zuglichter:block/regio_tuer_oben_1",
       "y": 180
     },
-    "facing=west,half=lower,open=false": {
-      "model": "zuglichter:block/regio_tuer_unten_zu",
+    "facing=south,half=lower,open=false,stufe=2": {
+      "model": "zuglichter:block/regio_tuer_unten_2",
+      "y": 180
+    },
+    "facing=south,half=upper,open=false,stufe=2": {
+      "model": "zuglichter:block/regio_tuer_oben_2",
+      "y": 180
+    },
+    "facing=south,half=lower,open=false,stufe=3": {
+      "model": "zuglichter:block/regio_tuer_unten_3",
+      "y": 180
+    },
+    "facing=south,half=upper,open=false,stufe=3": {
+      "model": "zuglichter:block/regio_tuer_oben_3",
+      "y": 180
+    },
+    "facing=south,half=lower,open=false,stufe=4": {
+      "model": "zuglichter:block/regio_tuer_unten_4",
+      "y": 180
+    },
+    "facing=south,half=upper,open=false,stufe=4": {
+      "model": "zuglichter:block/regio_tuer_oben_4",
+      "y": 180
+    },
+    "facing=south,half=lower,open=true,stufe=0": {
+      "model": "zuglichter:block/regio_tuer_unten_0",
+      "y": 180
+    },
+    "facing=south,half=upper,open=true,stufe=0": {
+      "model": "zuglichter:block/regio_tuer_oben_0",
+      "y": 180
+    },
+    "facing=south,half=lower,open=true,stufe=1": {
+      "model": "zuglichter:block/regio_tuer_unten_1",
+      "y": 180
+    },
+    "facing=south,half=upper,open=true,stufe=1": {
+      "model": "zuglichter:block/regio_tuer_oben_1",
+      "y": 180
+    },
+    "facing=south,half=lower,open=true,stufe=2": {
+      "model": "zuglichter:block/regio_tuer_unten_2",
+      "y": 180
+    },
+    "facing=south,half=upper,open=true,stufe=2": {
+      "model": "zuglichter:block/regio_tuer_oben_2",
+      "y": 180
+    },
+    "facing=south,half=lower,open=true,stufe=3": {
+      "model": "zuglichter:block/regio_tuer_unten_3",
+      "y": 180
+    },
+    "facing=south,half=upper,open=true,stufe=3": {
+      "model": "zuglichter:block/regio_tuer_oben_3",
+      "y": 180
+    },
+    "facing=south,half=lower,open=true,stufe=4": {
+      "model": "zuglichter:block/regio_tuer_unten_4",
+      "y": 180
+    },
+    "facing=south,half=upper,open=true,stufe=4": {
+      "model": "zuglichter:block/regio_tuer_oben_4",
+      "y": 180
+    },
+    "facing=west,half=lower,open=false,stufe=0": {
+      "model": "zuglichter:block/regio_tuer_unten_0",
       "y": 270
     },
-    "facing=west,half=upper,open=false": {
-      "model": "zuglichter:block/regio_tuer_oben_zu",
+    "facing=west,half=upper,open=false,stufe=0": {
+      "model": "zuglichter:block/regio_tuer_oben_0",
       "y": 270
     },
-    "facing=west,half=lower,open=true": {
-      "model": "zuglichter:block/regio_tuer_unten_offen",
+    "facing=west,half=lower,open=false,stufe=1": {
+      "model": "zuglichter:block/regio_tuer_unten_1",
       "y": 270
     },
-    "facing=west,half=upper,open=true": {
-      "model": "zuglichter:block/regio_tuer_oben_offen",
+    "facing=west,half=upper,open=false,stufe=1": {
+      "model": "zuglichter:block/regio_tuer_oben_1",
+      "y": 270
+    },
+    "facing=west,half=lower,open=false,stufe=2": {
+      "model": "zuglichter:block/regio_tuer_unten_2",
+      "y": 270
+    },
+    "facing=west,half=upper,open=false,stufe=2": {
+      "model": "zuglichter:block/regio_tuer_oben_2",
+      "y": 270
+    },
+    "facing=west,half=lower,open=false,stufe=3": {
+      "model": "zuglichter:block/regio_tuer_unten_3",
+      "y": 270
+    },
+    "facing=west,half=upper,open=false,stufe=3": {
+      "model": "zuglichter:block/regio_tuer_oben_3",
+      "y": 270
+    },
+    "facing=west,half=lower,open=false,stufe=4": {
+      "model": "zuglichter:block/regio_tuer_unten_4",
+      "y": 270
+    },
+    "facing=west,half=upper,open=false,stufe=4": {
+      "model": "zuglichter:block/regio_tuer_oben_4",
+      "y": 270
+    },
+    "facing=west,half=lower,open=true,stufe=0": {
+      "model": "zuglichter:block/regio_tuer_unten_0",
+      "y": 270
+    },
+    "facing=west,half=upper,open=true,stufe=0": {
+      "model": "zuglichter:block/regio_tuer_oben_0",
+      "y": 270
+    },
+    "facing=west,half=lower,open=true,stufe=1": {
+      "model": "zuglichter:block/regio_tuer_unten_1",
+      "y": 270
+    },
+    "facing=west,half=upper,open=true,stufe=1": {
+      "model": "zuglichter:block/regio_tuer_oben_1",
+      "y": 270
+    },
+    "facing=west,half=lower,open=true,stufe=2": {
+      "model": "zuglichter:block/regio_tuer_unten_2",
+      "y": 270
+    },
+    "facing=west,half=upper,open=true,stufe=2": {
+      "model": "zuglichter:block/regio_tuer_oben_2",
+      "y": 270
+    },
+    "facing=west,half=lower,open=true,stufe=3": {
+      "model": "zuglichter:block/regio_tuer_unten_3",
+      "y": 270
+    },
+    "facing=west,half=upper,open=true,stufe=3": {
+      "model": "zuglichter:block/regio_tuer_oben_3",
+      "y": 270
+    },
+    "facing=west,half=lower,open=true,stufe=4": {
+      "model": "zuglichter:block/regio_tuer_unten_4",
+      "y": 270
+    },
+    "facing=west,half=upper,open=true,stufe=4": {
+      "model": "zuglichter:block/regio_tuer_oben_4",
       "y": 270
     }
   }

@@ -4,7 +4,7 @@
 1. **Java 21 (JDK)** installieren: https://adoptium.net (Temurin 21, bei der Installation "JAVA_HOME setzen" aktivieren)
 2. ZIP **vollständig entpacken**
 3. `BAUEN.bat` doppelklicken. Beim ersten Mal wird viel heruntergeladen, das kann mehrere Minuten dauern.
-4. `build/libs/zuglichter-1.5.9.jar` zusammen mit **Create** in den `mods`-Ordner legen.
+4. `build/libs/zuglichter-1.6.0.jar` zusammen mit **Create** in den `mods`-Ordner legen.
 
 Linux/macOS: `chmod +x gradlew && ./gradlew build`
 
@@ -77,6 +77,12 @@ Auswahl beginnt wieder beim Standard.
 
 Neuer Block: Innenbeleuchtung (Frontscheinwerfer + Glasscheibe, formlos). Am besten an die Wagendecke.
 Alle Sounds sind selbst erzeugt (tools_sounds.py).
+
+## Neu in 1.6.0: Türanimation
+- Türen öffnen und schließen jetzt **animiert** (5 Schritte, ca. 0,6 Sekunden), auch am fahrenden Zug.
+- Der Flügel bleibt sichtbar: er fährt erst nach außen und gleitet dann an der Außenwand zur Seite (S-Bahn/Straßenbahn: zwei Flügel auseinander, Pendeltür: schwingt auf).
+- **Außen ist die Seite, in die du beim Setzen geschaut hast.** Falsch herum? Tür abbauen und aus der anderen Richtung setzen.
+- Offen kann man hindurchgehen; zum Schließen per Rechtsklick den schmalen Streifen an der Außenseite anklicken oder **X** drücken.
 
 ## Neu in 1.5.9: bessere Türen
 - Alle Türen sind jetzt **2 Blöcke hoch** (setzt man wie eine normale Tür, der obere Teil kommt automatisch).

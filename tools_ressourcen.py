@@ -164,33 +164,48 @@ def _tuerbild(name,body,rim,streifen):
     os.makedirs(f'{R}/assets/zuglichter/textures/block',exist_ok=True)
     im.crop((0,0,16,16)).save(f'{R}/assets/zuglichter/textures/block/{name}_oben.png')
     im.crop((0,16,16,32)).save(f'{R}/assets/zuglichter/textures/block/{name}_unten.png')
-def _fl(a,b,tfl,kante,swing=False):
-    f={}
+def _stufen(art):
+    """Je Stufe: Liste (x0, x1, z0, z1, uv_x0, uv_x1, drehung, gedreht_offen)."""
+    if art=='SCHIEBEN_EINSEITIG':
+        return [[(0,16,7,9,0,16)],[(0,16,4,6,0,16)],[(0,16,-2,0,0,16)],[(-8,8,-2,0,0,16)],[(-16,0,-2,0,0,16)]]
+    if art=='SCHIEBEN_BEIDSEITIG':
+        return [[(0,8,7,9,0,8),(8,16,7,9,8,16)],[(0,8,4,6,0,8),(8,16,4,6,8,16)],[(0,8,-2,0,0,8),(8,16,-2,0,8,16)],
+                [(-4,4,-2,0,0,8),(12,20,-2,0,8,16)],[(-8,0,-2,0,0,8),(16,24,-2,0,8,16)]]
+    return None
+def _element(x0,x1,z0,z1,u0,u1,swing=None):
+    faces={}
     for s in SEITEN:
-        f[s]={'texture':'#t' if s in ('north','south') else '#e'}
-    if swing:
-        f['east']={'texture':'#t','uv':[0,0,16,16]}; f['west']={'texture':'#t','uv':[0,0,16,16]}
-        f['north']={'texture':'#e'}; f['south']={'texture':'#e'}
-    return {'from':a,'to':b,'faces':f}
+        faces[s]={'texture':'#e','uv':[0,0,2,2]}
+    faces['north']={'texture':'#t','uv':[u0,0,u1,16]}
+    faces['south']={'texture':'#t','uv':[16-u1,0,16-u0,16]}
+    e={'from':[x0,0,z0],'to':[x1,16,z1],'faces':faces}
+    if swing is not None:
+        e['rotation']={'angle':swing,'axis':'y','origin':[0,8,8]}
+    return e
+def _schwenk(stufe):
+    if stufe==0: return [_element(0,16,7,9,0,16)]
+    if stufe in (1,2): return [_element(0,16,7,9,0,16,swing=22.5*stufe)]
+    faces={s:{'texture':'#e','uv':[0,0,2,2]} for s in SEITEN}
+    faces['east']={'texture':'#t','uv':[16,0,0,16]}; faces['west']={'texture':'#t','uv':[0,0,16,16]}
+    return [{'from':[0,0,-16],'to':[2,16,0],'faces':faces}]
 def _tuer(k,art,body,rim,streifen):
     _tuerbild(f'{k}_tuer',body,rim,streifen)
     for h in ('oben','unten'):
-        for offen in (False,True):
-            if not offen: el=[([0,0,7],[16,16,9])]
-            elif art=='SCHIEBEN_EINSEITIG': el=[([0,0,7],[4,16,9])]
-            elif art=='SCHIEBEN_BEIDSEITIG': el=[([0,0,7],[3,16,9]),([13,0,7],[16,16,9])]
-            else: el=[([0,0,10],[2,16,26])]
-            w(f'assets/zuglichter/models/block/{k}_tuer_{h}_{"offen" if offen else "zu"}.json',{'parent':'minecraft:block/block',
+        for st in range(5):
+            if art=='SCHWENKEN': el=_schwenk(st)
+            else: el=[_element(*e) for e in _stufen(art)[st]]
+            w(f'assets/zuglichter/models/block/{k}_tuer_{h}_{st}.json',{'parent':'minecraft:block/block',
               'render_type':'minecraft:cutout',
               'textures':{'t':f'zuglichter:block/{k}_tuer_{h}','e':'zuglichter:block/gehaeuse','particle':'zuglichter:block/gehaeuse'},
-              'elements':[_fl(a,b,None,None,art=='SCHWENKEN' and offen) for a,b in el]})
+              'elements':el})
     v={}
     for n,y in [('north',0),('east',90),('south',180),('west',270)]:
         for o in (False,True):
-            for h,hn in (('lower','unten'),('upper','oben')):
-                v[f'facing={n},half={h},open={str(o).lower()}']={'model':f'zuglichter:block/{k}_tuer_{hn}_'+('offen' if o else 'zu'),'y':y}
+            for st in range(5):
+                for h,hn in (('lower','unten'),('upper','oben')):
+                    v[f'facing={n},half={h},open={str(o).lower()},stufe={st}']={'model':f'zuglichter:block/{k}_tuer_{hn}_{st}','y':y}
     w(f'assets/zuglichter/blockstates/{k}_tuer.json',{'variants':v})
-    w(f'assets/zuglichter/models/item/{k}_tuer.json',{'parent':f'zuglichter:block/{k}_tuer_unten_zu'})
+    w(f'assets/zuglichter/models/item/{k}_tuer.json',{'parent':f'zuglichter:block/{k}_tuer_unten_0'})
     w(f'data/zuglichter/loot_table/blocks/{k}_tuer.json',{'type':'minecraft:block','pools':[{'rolls':1,
       'entries':[{'type':'minecraft:item','name':f'zuglichter:{k}_tuer'}],
       'conditions':[{'condition':'minecraft:block_state_property','block':f'zuglichter:{k}_tuer','properties':{'half':'lower'}},

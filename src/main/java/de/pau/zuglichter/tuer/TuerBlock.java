@@ -8,6 +8,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
@@ -32,6 +35,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class TuerBlock extends Block {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty OFFEN = BlockStateProperties.OPEN;
+    /** Stand der Oeffnungsanimation: 0 = zu, 4 = ganz offen. OFFEN ist das Ziel. */
+    public static final IntegerProperty STUFE = IntegerProperty.create("stufe", 0, 4);
+    public static final int SCHRITT_TICKS = 3;
     public static final EnumProperty<DoubleBlockHalf> HAELFTE = BlockStateProperties.DOUBLE_BLOCK_HALF;
 
     private final TuerArt art;
@@ -40,12 +46,12 @@ public class TuerBlock extends Block {
         super(properties);
         this.art = art;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(OFFEN, false)
-            .setValue(HAELFTE, DoubleBlockHalf.LOWER));
+            .setValue(HAELFTE, DoubleBlockHalf.LOWER).setValue(STUFE, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, OFFEN, HAELFTE);
+        builder.add(FACING, OFFEN, HAELFTE, STUFE);
     }
 
     @Override
@@ -84,26 +90,59 @@ public class TuerBlock extends Block {
         };
     }
 
+    /** Beim Auf- und Zugehen: Fluegel noch im Rahmen, solange die Animation nicht fast fertig ist. */
+    private static boolean durchlaessig(BlockState state) {
+        return state.getValue(STUFE) >= 3;
+    }
+
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         Direction d = state.getValue(FACING);
-        if (!state.getValue(OFFEN))
-            return drehen(d, 0, 6, 16, 10);
-        return switch (art) {
-            case SCHIEBEN_EINSEITIG -> drehen(d, 0, 6, 4, 10);
-            case SCHIEBEN_BEIDSEITIG -> Shapes.or(drehen(d, 0, 6, 3, 10), drehen(d, 13, 6, 16, 10));
-            case SCHWENKEN -> drehen(d, 0, 6, 4, 16);
-        };
+        // Offen liegt der Fluegel ausserhalb des Blocks, angeklickt wird ein schmaler Streifen an der Aussenseite.
+        return durchlaessig(state) ? drehen(d, 0, 0, 16, 3) : drehen(d, 0, 6, 16, 10);
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return durchlaessig(state) ? Shapes.empty() : drehen(state.getValue(FACING), 0, 6, 16, 10);
+    }
+
+    public static int ziel(BlockState state) {
+        return state.getValue(OFFEN) ? 4 : 0;
+    }
+
+    /** Ein Animationsschritt in Richtung Ziel. */
+    public static BlockState schritt(BlockState state) {
+        int stufe = state.getValue(STUFE);
+        int ziel = ziel(state);
+        if (stufe < ziel)
+            return state.setValue(STUFE, stufe + 1);
+        if (stufe > ziel)
+            return state.setValue(STUFE, stufe - 1);
+        return state;
+    }
+
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        BlockState neu = schritt(state);
+        if (neu != state)
+            level.setBlock(pos, neu, Block.UPDATE_ALL);
+        if (neu.getValue(STUFE) != ziel(neu))
+            level.scheduleTick(pos, this, SCHRITT_TICKS);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         boolean offen = !state.getValue(OFFEN);
         level.setBlock(pos, state.setValue(OFFEN, offen), Block.UPDATE_ALL);
+        level.scheduleTick(pos, this, 1);
         BlockPos andere = state.getValue(HAELFTE) == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
         BlockState anders = level.getBlockState(andere);
         if (anders.is(this))
+        {
             level.setBlock(andere, anders.setValue(OFFEN, offen), Block.UPDATE_ALL);
+            level.scheduleTick(andere, this, 1);
+        }
         level.playSound(null, pos, offen ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE,
             SoundSource.BLOCKS, 0.8f, 1.1f);
         return InteractionResult.sidedSuccess(level.isClientSide);
