@@ -611,7 +611,9 @@ public final class Modell {
                 p.flaecheZ(wandZ, -hw + 0.07, hw - 0.07, fb, yd, INNEN);
                 p.flaecheZ(wandZ + 0.005, -0.45, 0.45, fb, fb + 2.0, 0x8A8F96);
             }
-            p.flaecheY(fb, -hw + 0.1, hw - 0.1, zb, h - 0.4, BODEN);
+            double bodenEnde = Math.min(h - 0.4, fz + 1.2);
+            double bodenBreite = Math.min(hw - 0.1, s[1].hwU() - 0.1);
+            p.flaecheY(fb, -bodenBreite, bodenBreite, zb, bodenEnde, BODEN);
             p.zSeite = 1;
             // Zielanzeige vorne
             if (frontAnzeige && anzeigeYo > anzeigeYu) {

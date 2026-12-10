@@ -61,6 +61,8 @@ public final class ModellExport {
             List<Integer> auswahl = new ArrayList<>(List.of(0));
             if (wagen.size() > 2)
                 auswahl.add(1);
+            if (wagen.size() > 1 && typ == ZugTyp.BR146)
+                auswahl.add(wagen.size() - 1);
             for (int idx : auswahl) {
                 for (int tuer = 0; tuer < 2; tuer++) {
                     if (tuer == 1 && idx != 0)
@@ -82,7 +84,8 @@ public final class ModellExport {
                         sb.append('[');
                         for (int k = 0; k < 4; k++) {
                             float[] e = s.ecken.get(i + k);
-                            sb.append(String.format(Locale.ROOT, "%.2f,%.2f,%.2f,", e[0], e[1], e[2]));
+                            float ez = idx == wagen.size() - 1 && idx > 0 ? -e[2] : e[2];
+                            sb.append(String.format(Locale.ROOT, "%.2f,%.2f,%.2f,", e[0], e[1], ez));
                         }
                         sb.append(Float.floatToRawIntBits(s.ecken.get(i)[3]) & 0xFFFFFFFFL).append(']');
                     }

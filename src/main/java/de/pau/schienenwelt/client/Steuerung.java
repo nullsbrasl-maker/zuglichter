@@ -111,7 +111,16 @@ public final class Steuerung {
         if (zug.sitzLokal(sitz, w) == null || st.length < (w[0] + 1) * Wagenlage.PRO_WAGEN)
             return;
         float gier = Wagenlage.mcGier(Wagenlage.lage(st, w[0]));
-        if (zug.getId() == letzterZug && !Float.isNaN(letzteGier)) {
+        if (zug.getId() != letzterZug || Float.isNaN(letzteGier)) {
+            // Gerade eingestiegen: im Fuehrerstand nach vorne schauen
+            if (sitz == Sitzplan.KABINE_VORN || sitz == Sitzplan.KABINE_HINTEN) {
+                float blick = gier + (sitz == Sitzplan.KABINE_HINTEN ? 180 : 0);
+                spieler.setYRot(blick);
+                spieler.yRotO = blick;
+                spieler.setYHeadRot(blick);
+                spieler.setXRot(5);
+            }
+        } else {
             float delta = Mth.wrapDegrees(gier - letzteGier);
             if (Math.abs(delta) < 45) {
                 spieler.setYRot(spieler.getYRot() + delta);
