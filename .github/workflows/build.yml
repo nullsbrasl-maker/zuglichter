@@ -36,6 +36,7 @@ jobs:
           git config user.email "github-actions@users.noreply.github.com"
           git checkout --orphan download
           git rm -rf -q .
+          git clean -fdxq
           cp /tmp/dl/* .
           git add -A
           git commit -qm "Schienenwelt Download [skip ci]"
