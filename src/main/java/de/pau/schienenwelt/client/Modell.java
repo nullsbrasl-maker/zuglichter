@@ -656,7 +656,7 @@ public final class Modell {
     /** Leuchtschrift in Wagen-Koordinaten; Drehung um y so, dass die Schrift nach aussen lesbar ist. */
     static void text(Pinsel p, PoseStack ps, Font font, String text, double x, double y, double z,
                      float drehung, double maxBreite, double hoehe, int farbe) {
-        if (text == null || text.isBlank())
+        if (text == null || text.isBlank() || font == null)
             return;
         int breite = Math.max(1, font.width(text));
         float skala = (float) Math.min(hoehe * 0.8 / 8.0, maxBreite / breite);

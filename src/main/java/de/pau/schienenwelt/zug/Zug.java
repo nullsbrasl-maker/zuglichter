@@ -103,6 +103,8 @@ public class Zug extends Entity {
     private double zielDist;
     private boolean warVorherInFahrt;
     private boolean hornTief, hornHoch;
+    /** Nur fuer den automatischen Selbsttest: faehrt ohne Spieler im Fuehrerstand. */
+    private boolean testModus;
 
     // ------------------------------------------------------------------ Client-Zustand
     public double[] standAlt;
@@ -311,9 +313,10 @@ public class Zug extends Entity {
         double vmax = typ.vmaxKmh / 3.6;
 
         // ---- Eingaben
-        boolean w = fahrer != null && (eingabe & 1) != 0;
-        boolean s = fahrer != null && (eingabe & 2) != 0;
-        boolean sb = fahrer != null && (eingabe & 4) != 0;
+        boolean bedient = fahrer != null || testModus;
+        boolean w = bedient && (eingabe & 1) != 0;
+        boolean s = bedient && (eingabe & 2) != 0;
+        boolean sb = bedient && (eingabe & 4) != 0;
         if (afb) {
             if (w)
                 afbZiel = Math.min(typ.vmaxKmh, afbZiel + 0.5);
@@ -332,7 +335,7 @@ public class Zug extends Entity {
         }
         if (w || s || sb)
             sifaZeit = 0;
-        if (fahrer == null) {
+        if (!bedient) {
             afb = false;
             hebel = Math.min(hebel, -0.6);
             hornAus();
@@ -343,7 +346,7 @@ public class Zug extends Entity {
         // ---- Zugbeeinflussung
         erlaubt = erlaubteGeschwindigkeit(vmax);
         boolean lzbWarn = false;
-        if (pzbAn && fahrer != null && v > 0.3) {
+        if (pzbAn && bedient && v > 0.3) {
             if (v > erlaubt + 4.2)
                 zwangsbremsung("schienenwelt.meldung.lzb_zwang");
             else if (v > erlaubt + 1.4) {
@@ -384,7 +387,7 @@ public class Zug extends Entity {
             a = -typ.schnellbremse;
             bremst = true;
             hebelAnzeige = -1;
-        } else if (afb && fahrer != null && richtung != 0) {
+        } else if (afb && bedient && richtung != 0) {
             double ziel = Math.min(afbZiel / 3.6, erlaubt - 0.8);
             double cmd = Math.max(-1, Math.min(1, (ziel - v) * 0.6));
             if (cmd > 0 && (!tuerenZu || sinnSoll != sinn))
@@ -457,7 +460,7 @@ public class Zug extends Entity {
         if (bewegt || tickCount % 40 == 0)
             PacketDistributor.sendToPlayersTrackingEntity(this, new Netz.Stand(getId(), stand));
 
-        if (tickCount % 10 == 0 && (fahrer != null || !getPassengers().isEmpty()))
+        if (tickCount % 10 == 0 && (bedient || !getPassengers().isEmpty()))
             scannen(fahrer);
 
         // ---- Synchronisieren
@@ -714,7 +717,7 @@ public class Zug extends Entity {
                     case E_SIGNAL -> {
                         BlockState st = level().getBlockState(e.pos);
                         boolean fahrt = !(st.getBlock() instanceof SignalBlock) || st.getValue(SignalBlock.FAHRT);
-                        if (!fahrt && pzbAn && fahrer != null)
+                        if (!fahrt && pzbAn && (fahrer != null || testModus))
                             zwangsbremsung("schienenwelt.meldung.signal_zwang");
                     }
                     case E_TEMPO -> {
@@ -1146,6 +1149,44 @@ public class Zug extends Entity {
         for (Entity p : getPassengers())
             if (p instanceof Player pl)
                 pl.displayClientMessage(text, true);
+    }
+
+    // ------------------------------------------------------------------ Selbsttest
+
+    public void testSteuern(int richtung, double hebel, int eingabeBits) {
+        testModus = true;
+        this.richtung = richtung;
+        this.hebel = hebel;
+        this.eingabe = eingabeBits;
+    }
+
+    public void testAfb(double zielKmh) {
+        testModus = true;
+        afb = true;
+        afbZiel = zielKmh;
+    }
+
+    public double testV() {
+        return v;
+    }
+
+    public boolean testZwang() {
+        return zwang;
+    }
+
+    public Gleisweg[] testAchsen() {
+        return achsen;
+    }
+
+    public List<String> testEreignisse() {
+        List<String> r = new ArrayList<>();
+        for (Ereignis e : ereignisse)
+            r.add(e.art + ":" + (int) e.dist + ":" + e.wert + ":" + e.text + ":" + e.fahrt);
+        return r;
+    }
+
+    public int testLimit() {
+        return limitKmh;
     }
 
     // ------------------------------------------------------------------ Client

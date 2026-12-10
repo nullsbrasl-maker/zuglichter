@@ -43,3 +43,9 @@ neoForge.ideSyncTask generateModMetadata
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
+
+// Nur fuer die Pruefung im Build: gibt die Wagenmodelle als Daten aus.
+tasks.register('modellExport', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'de.pau.schienenwelt.werkstatt.ModellExport'
+}

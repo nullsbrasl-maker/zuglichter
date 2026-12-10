@@ -107,5 +107,6 @@ public class Schienenwelt {
         Klaenge.SOUNDS.register(modBus);
         modBus.addListener(RegisterPayloadHandlersEvent.class, Netz::registrieren);
         NeoForge.EVENT_BUS.addListener(ServerStoppingEvent.class, e -> Streckenregister.leeren());
+        Selbsttest.anmelden();
     }
 }

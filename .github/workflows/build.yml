@@ -15,3 +15,14 @@ jobs:
         with:
           name: schienenwelt-jar
           path: build/libs/*.jar
+      - name: Modelle ausgeben
+        continue-on-error: true
+        run: ./gradlew modellExport -q 2>&1 | grep -E "^(MODELL|MDAT)|Exception|Error" | head -2000
+      - name: Selbsttest (Server mit Testfahrten)
+        run: |
+          mkdir -p run
+          echo "eula=true" > run/eula.txt
+          printf 'level-type=minecraft\\:flat\nspawn-protection=0\nview-distance=4\nsimulation-distance=4\ngenerate-structures=false\nonline-mode=false\n' > run/server.properties
+          SCHIENENWELT_SELBSTTEST=1 timeout 900 ./gradlew runServer > server.log 2>&1 || true
+          grep -E "SELBSTTEST|Exception|ERROR|Caused by" server.log | head -200
+          grep -q "SELBSTTEST FERTIG: alle Tests bestanden" server.log
