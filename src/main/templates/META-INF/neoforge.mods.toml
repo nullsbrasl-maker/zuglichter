@@ -1,0 +1,24 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "schienenwelt"
+version = "${mod_version}"
+displayName = "Schienenwelt - Deutsche Züge"
+authors = "Pau"
+description = '''Fahrbare deutsche Züge auf normalen Minecraft-Schienen: BR 612, ICE 4, Talent 2, Regio-Shuttle, BR 146 mit Doppelstockwagen und Straßenbahn. Mit Führerstand, Zugbeeinflussung, Sifa, Signalen, Haltestellen und Ansagen.'''
+
+[[dependencies.schienenwelt]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1.200,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.schienenwelt]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"
