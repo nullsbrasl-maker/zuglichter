@@ -523,7 +523,7 @@ public final class Modell {
                     s = new Sektion[] {
                         new Sektion(zb, hw, hw, y0, f1, yd),
                         new Sektion(zb + 1.0, hw * 0.98, hw * 0.9, y0, f1, yd - 0.1),
-                        new Sektion(h, hw * 0.86, hw * 0.7, y0 + 0.15, f1 - 0.15, f1 + 0.8)};
+                        new Sektion(h, hw * 0.86, hw * 0.7, y0 + 0.15, f1 - 0.15, f1 + 1.15)};
                     haut = new Haut[] {
                         new Haut(vorn, vorn, true, dachF, false, DUNKEL),
                         new Haut(vorn, vorn, true, vorn, true, DUNKEL)};
@@ -552,7 +552,7 @@ public final class Modell {
                     s = new Sektion[] {
                         new Sektion(zb, hw, hw, y0, f1, yd),
                         new Sektion(zb + 1.0, hw * 0.98, hw * 0.9, y0 + 0.02, f1, yd - 0.35),
-                        new Sektion(h, hw * 0.9, hw * 0.78, y0 + 0.15, f1 - 0.25, f1 + 0.65)};
+                        new Sektion(h, hw * 0.9, hw * 0.78, y0 + 0.15, f1 - 0.25, f1 + 1.15)};
                     haut = new Haut[] {
                         new Haut(vorn, vorn, true, dachF, false, DUNKEL),
                         new Haut(vorn, vorn, true, vorn, true, DUNKEL)};

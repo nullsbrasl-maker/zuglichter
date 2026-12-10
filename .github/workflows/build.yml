@@ -3,6 +3,8 @@ on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -26,3 +28,15 @@ jobs:
           SCHIENENWELT_SELBSTTEST=1 timeout 900 ./gradlew runServer > server.log 2>&1 || true
           grep -E "SELBSTTEST|Exception|ERROR|Caused by" server.log | head -200
           grep -q "SELBSTTEST FERTIG: alle Tests bestanden" server.log
+      - name: Fertige Mod in den Download-Branch legen
+        run: |
+          mkdir -p /tmp/dl && cp build/libs/schienenwelt-*.jar /tmp/dl/
+          cp ANLEITUNG.md /tmp/dl/
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan download
+          git rm -rf -q .
+          cp /tmp/dl/* .
+          git add -A
+          git commit -qm "Schienenwelt Download [skip ci]"
+          git push -f origin HEAD:schienenwelt-download
