@@ -1,0 +1,227 @@
+{
+  "bremse": {
+    "subtitle": "subtitles.schienenwelt.motor",
+    "sounds": [
+      {
+        "name": "schienenwelt:bremse",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "gong": {
+    "subtitle": "subtitles.schienenwelt.gong",
+    "sounds": [
+      {
+        "name": "schienenwelt:gong",
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "horn_diesel_hoch": {
+    "subtitle": "subtitles.schienenwelt.horn",
+    "sounds": [
+      {
+        "name": "schienenwelt:horn_diesel_hoch",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "horn_diesel_tief": {
+    "subtitle": "subtitles.schienenwelt.horn",
+    "sounds": [
+      {
+        "name": "schienenwelt:horn_diesel_tief",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "horn_ezug_hoch": {
+    "subtitle": "subtitles.schienenwelt.horn",
+    "sounds": [
+      {
+        "name": "schienenwelt:horn_ezug_hoch",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "horn_ezug_tief": {
+    "subtitle": "subtitles.schienenwelt.horn",
+    "sounds": [
+      {
+        "name": "schienenwelt:horn_ezug_tief",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "horn_lok_hoch": {
+    "subtitle": "subtitles.schienenwelt.horn",
+    "sounds": [
+      {
+        "name": "schienenwelt:horn_lok_hoch",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "horn_lok_tief": {
+    "subtitle": "subtitles.schienenwelt.horn",
+    "sounds": [
+      {
+        "name": "schienenwelt:horn_lok_tief",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "horn_tram_hoch": {
+    "subtitle": "subtitles.schienenwelt.horn",
+    "sounds": [
+      {
+        "name": "schienenwelt:horn_tram_hoch",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "horn_tram_tief": {
+    "subtitle": "subtitles.schienenwelt.horn",
+    "sounds": [
+      {
+        "name": "schienenwelt:horn_tram_tief",
+        "attenuation_distance": 128
+      }
+    ]
+  },
+  "lzb_warnung": {
+    "subtitle": "subtitles.schienenwelt.warnung",
+    "sounds": [
+      {
+        "name": "schienenwelt:lzb_warnung",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "motor_diesel": {
+    "subtitle": "subtitles.schienenwelt.motor",
+    "sounds": [
+      {
+        "name": "schienenwelt:motor_diesel",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "motor_elektro": {
+    "subtitle": "subtitles.schienenwelt.motor",
+    "sounds": [
+      {
+        "name": "schienenwelt:motor_elektro",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "motor_ice": {
+    "subtitle": "subtitles.schienenwelt.motor",
+    "sounds": [
+      {
+        "name": "schienenwelt:motor_ice",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "motor_lok": {
+    "subtitle": "subtitles.schienenwelt.motor",
+    "sounds": [
+      {
+        "name": "schienenwelt:motor_lok",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "motor_tram": {
+    "subtitle": "subtitles.schienenwelt.motor",
+    "sounds": [
+      {
+        "name": "schienenwelt:motor_tram",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "prellbock": {
+    "subtitle": "subtitles.schienenwelt.motor",
+    "sounds": [
+      {
+        "name": "schienenwelt:prellbock",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "richtung": {
+    "subtitle": "subtitles.schienenwelt.warnung",
+    "sounds": [
+      {
+        "name": "schienenwelt:richtung",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "rollen": {
+    "subtitle": "subtitles.schienenwelt.motor",
+    "sounds": [
+      {
+        "name": "schienenwelt:rollen",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "schienenstoss": {
+    "subtitle": "subtitles.schienenwelt.motor",
+    "sounds": [
+      {
+        "name": "schienenwelt:schienenstoss",
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "sifa": {
+    "subtitle": "subtitles.schienenwelt.warnung",
+    "sounds": [
+      {
+        "name": "schienenwelt:sifa",
+        "attenuation_distance": 8
+      }
+    ]
+  },
+  "tuer_auf": {
+    "subtitle": "subtitles.schienenwelt.tuer",
+    "sounds": [
+      {
+        "name": "schienenwelt:tuer_auf",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "tuer_piepen": {
+    "subtitle": "subtitles.schienenwelt.tuer",
+    "sounds": [
+      {
+        "name": "schienenwelt:tuer_piepen",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "tuer_zu": {
+    "subtitle": "subtitles.schienenwelt.tuer",
+    "sounds": [
+      {
+        "name": "schienenwelt:tuer_zu",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "zwangsbremsung": {
+    "subtitle": "subtitles.schienenwelt.warnung",
+    "sounds": [
+      {
+        "name": "schienenwelt:zwangsbremsung",
+        "attenuation_distance": 8
+      }
+    ]
+  }
+}

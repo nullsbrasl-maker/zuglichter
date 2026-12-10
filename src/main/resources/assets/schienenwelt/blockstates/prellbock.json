@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "schienenwelt:block/prellbock",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "schienenwelt:block/prellbock",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "schienenwelt:block/prellbock",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "schienenwelt:block/prellbock",
+      "y": 270
+    }
+  }
+}

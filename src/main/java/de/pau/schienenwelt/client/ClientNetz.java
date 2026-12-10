@@ -17,12 +17,15 @@ public final class ClientNetz {
     }
 
     public static void horn(Netz.Horn p) {
+        ZugKlaenge.horn(p.zug(), p.hoch(), p.an());
     }
 
     public static void ansage(Netz.Ansage p) {
+        Hud.ansage(p.titel(), p.unter());
     }
 
     public static void haltEditor(Netz.HaltEditor p) {
+        Minecraft.getInstance().setScreen(new HaltEditor(p.pos(), p.name()));
     }
 
     private ClientNetz() {}

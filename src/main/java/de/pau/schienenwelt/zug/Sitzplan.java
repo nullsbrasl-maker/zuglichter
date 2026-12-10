@@ -70,7 +70,7 @@ public final class Sitzplan {
         ZugTyp.Profil p = typ.profil(w.art());
         double z = w.laenge() / 2 - fuehrerAbstand(w);
         double y = (w.art() == WagenSpec.Bauart.DOSTO ? 1.25 : p.boden()) + 0.55;
-        return new Vec3(ende == 0 ? 0.35 : -0.35, y, ende == 0 ? z : -z);
+        return new Vec3(0.35, y, ende == 0 ? z : -z);
     }
 
     private Sitzplan() {}

@@ -1,0 +1,107 @@
+{
+  "textures": {
+    "mast": "schienenwelt:block/mast",
+    "kopf": "schienenwelt:block/signal_kopf",
+    "seite": "schienenwelt:block/signal_seite",
+    "particle": "schienenwelt:block/mast"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        9,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mast"
+        },
+        "south": {
+          "texture": "#mast"
+        },
+        "east": {
+          "texture": "#mast"
+        },
+        "west": {
+          "texture": "#mast"
+        },
+        "up": {
+          "texture": "#mast"
+        },
+        "down": {
+          "texture": "#mast"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        8,
+        5.5
+      ],
+      "to": [
+        11,
+        16,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#kopf"
+        },
+        "south": {
+          "texture": "#seite"
+        },
+        "east": {
+          "texture": "#seite"
+        },
+        "west": {
+          "texture": "#seite"
+        },
+        "up": {
+          "texture": "#seite"
+        },
+        "down": {
+          "texture": "#seite"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        15.5,
+        4.5
+      ],
+      "to": [
+        11,
+        16,
+        5.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#seite"
+        },
+        "south": {
+          "texture": "#seite"
+        },
+        "east": {
+          "texture": "#seite"
+        },
+        "west": {
+          "texture": "#seite"
+        },
+        "up": {
+          "texture": "#seite"
+        },
+        "down": {
+          "texture": "#seite"
+        }
+      }
+    }
+  ],
+  "parent": "minecraft:block/block"
+}

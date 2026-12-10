@@ -1,0 +1,75 @@
+{
+  "textures": {
+    "mast": "schienenwelt:block/mast",
+    "vorn": "schienenwelt:block/tafel_vorn",
+    "hinten": "schienenwelt:block/tafel_hinten",
+    "particle": "schienenwelt:block/tafel_vorn"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        6,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#mast"
+        },
+        "south": {
+          "texture": "#mast"
+        },
+        "east": {
+          "texture": "#mast"
+        },
+        "west": {
+          "texture": "#mast"
+        },
+        "up": {
+          "texture": "#mast"
+        },
+        "down": {
+          "texture": "#mast"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        6,
+        6
+      ],
+      "to": [
+        14,
+        16,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#vorn"
+        },
+        "south": {
+          "texture": "#hinten"
+        },
+        "east": {
+          "texture": "#hinten"
+        },
+        "west": {
+          "texture": "#hinten"
+        },
+        "up": {
+          "texture": "#hinten"
+        },
+        "down": {
+          "texture": "#hinten"
+        }
+      }
+    }
+  ],
+  "parent": "minecraft:block/block"
+}

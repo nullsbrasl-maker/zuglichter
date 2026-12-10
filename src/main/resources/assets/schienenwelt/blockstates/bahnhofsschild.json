@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "schienenwelt:block/bahnhofsschild",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "schienenwelt:block/bahnhofsschild",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "schienenwelt:block/bahnhofsschild",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "schienenwelt:block/bahnhofsschild",
+      "y": 270
+    }
+  }
+}

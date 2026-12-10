@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "facing=north,fahrt=true,strom=true": {
+      "model": "schienenwelt:block/signal",
+      "y": 0
+    },
+    "facing=north,fahrt=true,strom=false": {
+      "model": "schienenwelt:block/signal",
+      "y": 0
+    },
+    "facing=north,fahrt=false,strom=true": {
+      "model": "schienenwelt:block/signal",
+      "y": 0
+    },
+    "facing=north,fahrt=false,strom=false": {
+      "model": "schienenwelt:block/signal",
+      "y": 0
+    },
+    "facing=east,fahrt=true,strom=true": {
+      "model": "schienenwelt:block/signal",
+      "y": 90
+    },
+    "facing=east,fahrt=true,strom=false": {
+      "model": "schienenwelt:block/signal",
+      "y": 90
+    },
+    "facing=east,fahrt=false,strom=true": {
+      "model": "schienenwelt:block/signal",
+      "y": 90
+    },
+    "facing=east,fahrt=false,strom=false": {
+      "model": "schienenwelt:block/signal",
+      "y": 90
+    },
+    "facing=south,fahrt=true,strom=true": {
+      "model": "schienenwelt:block/signal",
+      "y": 180
+    },
+    "facing=south,fahrt=true,strom=false": {
+      "model": "schienenwelt:block/signal",
+      "y": 180
+    },
+    "facing=south,fahrt=false,strom=true": {
+      "model": "schienenwelt:block/signal",
+      "y": 180
+    },
+    "facing=south,fahrt=false,strom=false": {
+      "model": "schienenwelt:block/signal",
+      "y": 180
+    },
+    "facing=west,fahrt=true,strom=true": {
+      "model": "schienenwelt:block/signal",
+      "y": 270
+    },
+    "facing=west,fahrt=true,strom=false": {
+      "model": "schienenwelt:block/signal",
+      "y": 270
+    },
+    "facing=west,fahrt=false,strom=true": {
+      "model": "schienenwelt:block/signal",
+      "y": 270
+    },
+    "facing=west,fahrt=false,strom=false": {
+      "model": "schienenwelt:block/signal",
+      "y": 270
+    }
+  }
+}
