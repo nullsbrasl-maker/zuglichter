@@ -239,7 +239,7 @@ public final class Pinsel {
     /** Farben eines Abschnitts zwischen zwei Sektionen. */
     public record Haut(int seiteUnten, int seiteOben, boolean seiteObenGlas, int oben, boolean obenGlas, int unten) {}
 
-    public static final int GLAS = 0x7A3E4C58;
+    public static final int GLAS = 0x8C243039;
 
     /** Verbindet die Sektionen; haut[i] gilt zwischen Sektion i und i+1. Vorne wird zugemacht. */
     public void profil(Sektion[] s, Haut[] haut, int kappeUnten, boolean kappeGlas, int kappeOben) {

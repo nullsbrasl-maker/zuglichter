@@ -142,7 +142,7 @@ public final class Gleisweg {
         }
         double rest = d;
         double gefahren = 0;
-        for (int i = 0; i < 256; i++) {
+        for (int i = 0; i < 8192; i++) {
             double l = laenge(f);
             if (t + rest <= l) {
                 t += rest;

@@ -69,7 +69,7 @@ public class Zug extends Entity {
     // Ereignisarten auf der Strecke
     public static final int E_SIGNAL = 0, E_TEMPO = 1, E_HALT = 2, E_ENDE = 3;
 
-    private static final double LZB_BREMSE = 0.7;
+    private static final double LZB_BREMSE = 0.6;
 
     // ------------------------------------------------------------------ Server-Zustand
     private Gleisweg[] achsen;
@@ -347,9 +347,9 @@ public class Zug extends Entity {
         erlaubt = erlaubteGeschwindigkeit(vmax);
         boolean lzbWarn = false;
         if (pzbAn && bedient && v > 0.3) {
-            if (v > erlaubt + 4.2)
+            if (v > erlaubt + 2.0)
                 zwangsbremsung("schienenwelt.meldung.lzb_zwang");
-            else if (v > erlaubt + 1.4) {
+            else if (v > erlaubt + 0.8) {
                 lzbWarn = true;
                 if (lzbWarnZeit++ % 20 == 0 && fahrer instanceof ServerPlayer sp)
                     sp.playNotifySound(Klaenge.hole("lzb_warnung"), SoundSource.PLAYERS, 0.8f, 1f);

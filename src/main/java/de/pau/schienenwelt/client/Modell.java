@@ -495,13 +495,13 @@ public final class Modell {
                 case ICE -> {
                     s = new Sektion[] {
                         new Sektion(zb, hw, hw, y0, f1, yd),
-                        new Sektion(zb + 1.1, hw * 0.98, hw * 0.88, y0, f1, yd - 0.12),
-                        new Sektion(zb + 2.6, hw * 0.9, hw * 0.66, y0 + 0.05, f1 - 0.25, f1 + 0.25),
-                        new Sektion(zb + 4.4, hw * 0.7, hw * 0.4, y0 + 0.15, f1 - 0.6, f1 - 0.4),
-                        new Sektion(h, hw * 0.38, hw * 0.2, y0 + 0.4, f1 - 0.95, f1 - 0.85)};
+                        new Sektion(zb + 1.2, hw * 0.98, hw * 0.88, y0 - 0.05, f1, yd - 0.15),
+                        new Sektion(zb + 2.6, hw * 0.92, hw * 0.62, y0 - 0.1, f1 - 0.15, f1 + 0.3),
+                        new Sektion(zb + 4.3, hw * 0.75, hw * 0.42, y0 - 0.15, f1 - 0.6, f1 - 0.3),
+                        new Sektion(h, hw * 0.42, hw * 0.22, y0 - 0.1, f1 - 0.95, f1 - 0.8)};
                     haut = new Haut[] {
                         new Haut(vorn, vorn, true, dachF, false, DUNKEL),
-                        new Haut(vorn, vorn, false, vorn, true, DUNKEL),
+                        new Haut(vorn, vorn, true, vorn, true, DUNKEL),
                         new Haut(vorn, vorn, false, vorn, false, DUNKEL),
                         new Haut(vorn, vorn, false, vorn, false, DUNKEL)};
                     anzeigeYu = anzeigeYo = 0;
@@ -514,8 +514,8 @@ public final class Modell {
                         new Sektion(h, hw * 0.8, hw * 0.62, y0 + 0.2, f1 - 0.4, f1 + 0.2)};
                     haut = new Haut[] {
                         new Haut(vorn, vorn, true, dachF, false, DUNKEL),
-                        new Haut(vorn, vorn, false, vorn, true, DUNKEL),
-                        new Haut(vorn, vorn, false, vorn, true, DUNKEL)};
+                        new Haut(vorn, vorn, true, vorn, true, DUNKEL),
+                        new Haut(vorn, vorn, true, vorn, true, DUNKEL)};
                     anzeigeYu = f1 - 0.15;
                     anzeigeYo = f1 + 0.12;
                 }
@@ -526,7 +526,7 @@ public final class Modell {
                         new Sektion(h, hw * 0.86, hw * 0.7, y0 + 0.15, f1 - 0.15, f1 + 0.8)};
                     haut = new Haut[] {
                         new Haut(vorn, vorn, true, dachF, false, DUNKEL),
-                        new Haut(vorn, vorn, false, vorn, true, DUNKEL)};
+                        new Haut(vorn, vorn, true, vorn, true, DUNKEL)};
                     anzeigeYu = f1 + 0.45;
                     anzeigeYo = f1 + 0.72;
                 }
@@ -545,7 +545,7 @@ public final class Modell {
                         new Sektion(h, hw * 0.95, hw * 0.8, y0 + 0.05, f1 - 0.05, f1 + 0.55)};
                     haut = new Haut[] {
                         new Haut(vorn, vorn, true, dachF, false, DUNKEL),
-                        new Haut(vorn, vorn, false, vorn, true, DUNKEL)};
+                        new Haut(vorn, vorn, true, vorn, true, DUNKEL)};
                     anzeigeYu = anzeigeYo = 0;
                 }
                 case DOSTO -> {
@@ -555,7 +555,7 @@ public final class Modell {
                         new Sektion(h, hw * 0.9, hw * 0.78, y0 + 0.15, f1 - 0.25, f1 + 0.65)};
                     haut = new Haut[] {
                         new Haut(vorn, vorn, true, dachF, false, DUNKEL),
-                        new Haut(vorn, vorn, false, vorn, true, DUNKEL)};
+                        new Haut(vorn, vorn, true, vorn, true, DUNKEL)};
                     anzeigeYu = f1 + 0.35;
                     anzeigeYo = f1 + 0.6;
                 }
@@ -569,8 +569,9 @@ public final class Modell {
                 }
             }
             // Untere Bugkante in der Unterfarbe
-            p.profil(s, haut, unten, true, vorn);
+            p.profil(s, haut, vorn, true, vorn);
             Sektion e = s[s.length - 1];
+            p.quader(-e.hwU() - 0.01, e.yU(), h - 0.25, e.hwU() + 0.01, e.yU() + 0.5, h + 0.015, unten);
             // Kupplung und Schuerze
             p.quader(-0.25, 0.55, h - 0.1, 0.25, 0.85, h + 0.45, 0x26292D);
             p.quader(-e.hwU() * 0.9, y0 - 0.25, h - 0.6, e.hwU() * 0.9, y0 + 0.02, h - 0.05, 0x2F3236);
@@ -614,6 +615,8 @@ public final class Modell {
             p.zSeite = 1;
             // Zielanzeige vorne
             if (frontAnzeige && anzeigeYo > anzeigeYu) {
+                anzeigeYo = e.yO() - 0.06;
+                anzeigeYu = anzeigeYo - 0.3;
                 double breite = Math.min(e.hwO(), Pinsel.gurt(e)) * 1.5;
                 double zAnz = seite * (h + 0.012);
                 p.zSeite = 1;
